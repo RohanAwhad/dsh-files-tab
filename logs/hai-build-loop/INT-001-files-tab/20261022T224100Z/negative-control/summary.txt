@@ -1,0 +1,5 @@
+node --check: detected non-zero
+node --test: detected non-zero
+pipefail pipeline: detected non-zero
+unit criteria: complete run accepted
+unit criteria: fully skipped run rejected

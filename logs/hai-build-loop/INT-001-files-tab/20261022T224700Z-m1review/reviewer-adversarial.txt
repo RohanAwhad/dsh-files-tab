@@ -1,0 +1,46 @@
+== adversarial checks (reviewer-run 2026-10-22T22:51:08Z) ==
+
+-- fixture scope-events.json == extracted FIX-3b/FIX-3c events --
+session-b072e824-afbf-49e3-b7cc-ddda6aa36924: log_events=9 fixture_events=9 equal=True
+37f5a024-6fba-48a6-abab-82389aa1dae7: log_events=1 fixture_events=1 equal=True
+fixture_equal= True
+
+-- fileAddressFor vs shipped dsh-util-workspace-path (10-case matrix) --
+cases= 10 mismatches= 0
+
+-- catch clauses in client.js (authorized exactly two) --
+2
+247:      try {
+250:      } catch (error) {
+258:      try {
+261:      } catch (error) {
+
+-- forbidden surfaces in client.js (expect no output) --
+none
+
+-- test titles (16, unique IDs) --
+T-U-01 fold: one row per exact path, newest first, latest description and coordinates
+T-U-02 fold is order-independent across concatenated pages
+T-U-03 validation ignores malformed data, file entries, transients, and other events
+T-U-04 empty decision follows an empty fold
+T-U-05 address: relative, ./ prefixes, cwd-relative, outside, and encoding
+T-U-07 basename: slash, backslash, bare name, and trailing separator
+T-U-08 backfill decisions gate start and completion on the open session
+T-U-09 registration contract: one conversation.view entry and one inject face
+T-U-10 module identity and loader contract
+T-U-11 scaffold: package manifest, inert host row, patch, and client contract
+T-U-12 read-only static scan: no browser storage keys and no HTTP
+T-U-13 INS-001 boundaries: preview, page, row model, and exactly two catch clauses
+T-U-14 scope fold uses only the viewed session\
+T-U-15 once-per-activation guard holds through snapshot republication
+T-U-16 rendered failure surface and backfill status label
+T-U-17 unmount cancels paging and a fresh activation starts a new loop
+
+-- skip/todo/only markers (expect none) --
+none
+
+-- YAML patch parse --
+[{"insert": [{"id": "files-tab", "name": "@local/dsh-files-tab"}]}]
+
+-- scope allowlist (M1; expect 0 unexpected) --
+unexpected=0

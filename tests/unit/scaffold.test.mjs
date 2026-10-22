@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { readProjectFile } from '../helpers/project.mjs';
+
+test('T-U-11 scaffold: package manifest, inert host row, patch, and client contract', () => {
+  const pkg = JSON.parse(readProjectFile('package.json'));
+  assert.equal(pkg.name, '@local/dsh-files-tab');
+  assert.equal(pkg.version, '1.0.0');
+  assert.equal(pkg.private, true);
+  assert.equal(pkg.type, 'module');
+  assert.equal(pkg.description, 'Files tab listing files presented in the viewed session.');
+  assert.deepEqual(pkg.exports, { '.': './index.js', './client': './client.js' });
+  assert.deepEqual(pkg.dsh, {
+    bundle: { patch: './cordis.patch.yml' },
+    client: {
+      platform: 'web',
+      immediately: true,
+      inject: [
+        '@deepseek-ai/dsh-client-ui-conversation',
+        '@deepseek-ai/dsh-api-session-controller',
+        '@deepseek-ai/dsh-client-ui-sidebar-right',
+        '@deepseek-ai/dsh-client-locale',
+      ],
+    },
+  });
+  assert.equal(pkg.workspaces, undefined);
+  assert.equal(pkg.dependencies, undefined);
+  assert.equal(pkg.devDependencies, undefined);
+  assert.equal(pkg.scripts, undefined);
+  assert.equal(JSON.stringify(pkg).includes('.hai'), false);
+
+  const index = readProjectFile('index.js').replace(/\/\*[\s\S]*?\*\//g, '').trim();
+  assert.equal(index, 'export function apply() {}');
+
+  const patch = readProjectFile('cordis.patch.yml');
+  const meaningful = patch
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '' && !line.startsWith('#'));
+  assert.deepEqual(meaningful, [
+    '- insert:',
+    '- id: files-tab',
+    "name: '@local/dsh-files-tab'",
+  ]);
+
+  const client = readProjectFile('client.js');
+  const requires = [...client.matchAll(/require\(\s*['"]([^'"]+)['"]\s*\)/g)].map((match) => match[1]);
+  assert.deepEqual(requires, ['react']);
+  assert.doesNotMatch(client, /^[ \t]*(?:import|export)\b/m);
+  assert.match(client, /window\.__ModuleLoader__\.load/);
+  assert.match(client, /data-dsh-files-row/);
+  for (const forbidden of [
+    '.hai',
+    'api/present',
+    '/api/',
+    'PRESENT_',
+    'data-dsh-files-menu',
+    'data-dsh-files-action',
+    'role="menu"',
+    'role="menuitem"',
+    'chevron',
+    'loadHost',
+    'openNative',
+  ]) {
+    assert.equal(client.includes(forbidden), false, `client.js must not contain ${JSON.stringify(forbidden)}`);
+  }
+});
+
+test('T-U-12 read-only static scan: no browser storage keys and no HTTP', () => {
+  const client = readProjectFile('client.js');
+  for (const forbidden of ['localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(', 'XMLHttpRequest']) {
+    assert.equal(client.includes(forbidden), false, `client.js must not contain ${JSON.stringify(forbidden)}`);
+  }
+  assert.equal(/new\s+WebSocket/.test(client), false);
+});

@@ -1,0 +1,120 @@
+reviewer: session-dade5d78-7944-450b-83c7-fad5f95fc37e (independent M1 BUILD_REVIEWER)
+time_utc: 2026-10-22T22:49:33Z
+source_root: /home/rohan/1_Projects/dsh_plugins/dsh-files-tab
+worktree_root: /home/rohan/1_Projects/dsh_plugins/dsh-files-tab/.hai-worktrees/INT-001-files-tab
+branch: hai/INT-001-files-tab
+HEAD: 06f54625ec73424812ff612caafedb16e49444e0
+base_commit: f2f983823fba5eee575a675ff29c756bf6fc4238
+
+== worktree.py verify ==
+{
+  "source_root": "/home/rohan/1_Projects/dsh_plugins/dsh-files-tab",
+  "worktree_root": "/home/rohan/1_Projects/dsh_plugins/dsh-files-tab/.hai-worktrees/INT-001-files-tab",
+  "branch": "hai/INT-001-files-tab",
+  "base_commit": "f2f983823fba5eee575a675ff29c756bf6fc4238",
+  "source_inputs": {
+    ".hai/state.yaml": {
+      "sha256": "4bb5fdb6f630aee3601ef51d618e84c7d86f346060f3064c99c2fd5cefc9b75a",
+      "mode": 384
+    },
+    "spec.md": null
+  },
+  "current_source_inputs": {
+    ".hai/state.yaml": {
+      "sha256": "4bb5fdb6f630aee3601ef51d618e84c7d86f346060f3064c99c2fd5cefc9b75a",
+      "mode": 384
+    },
+    "spec.md": null
+  },
+  "source_changes": []
+}
+
+== hashes ==
+1ba3be3dfc63dd1ede3106e4309fd65d46de9e71cdc2685caea86f6581d4f081  spec.md
+fd260550420f5f04b2ae29fe72ddec49107b1119f5e60f40eab7d3796225f0c2  .hai/state.yaml
+09d50594ba217924ac9f0fd4c382f1f2af7595777a4d056eaaa479c69659ca6d  devlogs.md
+2000d6ce84ad04d090fcba18039024558b954372f383ebcc07b35ed3b3c1759a  package.json
+4e694d2de9d33f66711f71feab08e0f631f70adc249719e1d0178208604160ff  index.js
+49d64b565a7f2b36ece52f12facc7399fa0dc054b72f85147aa8ffff59cf6067  cordis.patch.yml
+72eaf1a23421bb6e0793521f7e3042d746f8fd21db1bc8cf66ada6ddacaf8457  client.js
+
+== tracked diff ==
+(empty above means no tracked modification)
+
+== git status --porcelain (untracked all) ==
+?? client.js
+?? cordis.patch.yml
+?? index.js
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/finalize.json
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/finalize.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/gates.exit-codes.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/hai-git-status.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/hai-state.sha256
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/hai-validate.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/negative-control/bad-syntax.js
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/negative-control/failing.test.mjs
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/negative-control/node-check.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/negative-control/node-test.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/negative-control/summary.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/negative-control/unit-criteria-pass.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/negative-control/unit-criteria-skip.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/negative-control/unit-criteria.test.mjs
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/static.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224100Z/unit.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/finalize.json
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/finalize.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/gate-driver.sh
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/gates.exit-codes.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/hai-git-status.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/hai-state.sha256
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/hai-validate.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/negative-control/bad-syntax.js
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/negative-control/failing.test.mjs
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/negative-control/node-check.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/negative-control/node-test.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/negative-control/summary.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/negative-control/unit-criteria-pass.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/negative-control/unit-criteria-skip.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/negative-control/unit-criteria.test.mjs
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/static.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/unit.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/driver-console.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/finalize.json
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/finalize.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/gate-driver.sh
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/gates.exit-codes.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/hai-git-status.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/hai-state.sha256
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/hai-validate.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/negative-control/bad-syntax.js
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/negative-control/failing.test.mjs
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/negative-control/node-check.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/negative-control/node-test.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/negative-control/summary.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/negative-control/unit-criteria-pass.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/negative-control/unit-criteria-skip.log
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/negative-control/unit-criteria.test.mjs
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/reviewer-workspace.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/static.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/unit-rerun.txt
+?? logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review/unit.txt
+?? package.json
+?? tests/fixtures/scope-events.json
+?? tests/helpers/document-stub.mjs
+?? tests/helpers/events.mjs
+?? tests/helpers/harness.mjs
+?? tests/helpers/host.mjs
+?? tests/helpers/load-client.mjs
+?? tests/helpers/project.mjs
+?? tests/helpers/react-stub.mjs
+?? tests/helpers/tree.mjs
+?? tests/unit/address.test.mjs
+?? tests/unit/backfill.test.mjs
+?? tests/unit/boundaries.test.mjs
+?? tests/unit/fold.test.mjs
+?? tests/unit/registration.test.mjs
+?? tests/unit/scaffold.test.mjs
+
+== git log ==
+06f5462 docs: add reviewer-approved INT-001 Files-tab spec v5
+f2f9838 docs: checkpoint Files-tab intent and publish private remote

@@ -1,0 +1,8 @@
+/home/rohan/1_Projects/dsh_plugins/dsh-files-tab/.hai-worktrees/INT-001-files-tab/logs/hai-build-loop/INT-001-files-tab/20261022T224214Z/negative-control/bad-syntax.js:1
+const x = ;
+          ^
+
+SyntaxError: Unexpected token ';'
+    at checkSyntax (node:internal/main/check_syntax:84:5)
+
+Node.js v24.21.0

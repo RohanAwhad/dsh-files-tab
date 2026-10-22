@@ -1,0 +1,158 @@
+{
+  "session-b072e824-afbf-49e3-b7cc-ddda6aa36924": [
+    {
+      "type": "deliverables/presented",
+      "seq": 321,
+      "data": {
+        "turn": 2,
+        "callId": "toolu_vrtx_01YQQzhodLmtL6U2UvFNixoX",
+        "files": [
+          {
+            "path": "/tmp/lw/ef-bakeoff-waterfall.html",
+            "description": "Mihir's EF Bakeoff pipeline waterfall (2026-10-20, staging) over Shiv's 51 GAVs: funnel 630→158 processable + per-GAV failure reasons + staging↔original ticket map."
+          },
+          {
+            "path": "/tmp/lw/shiv_sheet.xlsx",
+            "description": "Shiv's 'EF-Ready to process IVTs' sheet (export): 630 workable IVTs × 51 GAVs with build_image, status, CWE, PURL."
+          }
+        ]
+      }
+    },
+    {
+      "type": "deliverables/presented",
+      "seq": 360,
+      "data": {
+        "turn": 3,
+        "callId": "toolu_vrtx_011zVwu3r9mM1PSJbisNiwq7",
+        "files": [
+          {
+            "path": "/tmp/lw/remediation-rootcause-draft.md",
+            "description": "Draft root-cause report for Matt: funnel + bucket→team table with bakeoff counts + novel-head caveat + asks."
+          }
+        ]
+      }
+    },
+    {
+      "type": "deliverables/presented",
+      "seq": 520,
+      "data": {
+        "turn": 8,
+        "callId": "toolu_vrtx_01VHarubwu6PNWgtZiUVjM2j",
+        "files": [
+          {
+            "path": "/tmp/lw/report_site/index.html",
+            "description": "Why novel-fix remediation is slow — root-cause bakeoff report (styled HTML, self-contained). Preview + download here."
+          }
+        ]
+      }
+    },
+    {
+      "type": "deliverables/presented",
+      "seq": 614,
+      "data": {
+        "turn": 9,
+        "callId": "toolu_vrtx_0123UAiXFFgwCCokgHVLDRvz",
+        "files": [
+          {
+            "path": "/tmp/lw/report_site/index.html",
+            "description": "Root-cause report with the embedded Sankey funnel (3,300 → 5). Preview + download here."
+          },
+          {
+            "path": "/tmp/lw/sankey.svg",
+            "description": "Standalone Sankey diagram (SVG, scalable) — drop into slides/docs if needed."
+          }
+        ]
+      }
+    },
+    {
+      "type": "deliverables/presented",
+      "seq": 696,
+      "data": {
+        "turn": 11,
+        "callId": "toolu_vrtx_01BKiD4TgaKvVe2HX6F1HRUX",
+        "files": [
+          {
+            "path": "/tmp/lw/report_site/index.html",
+            "description": "Root-cause report, reconciled to Shiv's funnel (4 runnable, his bucket names). Preview + download."
+          },
+          {
+            "path": "/tmp/lw/sankey.svg",
+            "description": "Shiv-aligned Sankey (SVG, scalable) for slides/docs."
+          }
+        ]
+      }
+    },
+    {
+      "type": "deliverables/presented",
+      "seq": 794,
+      "data": {
+        "turn": 14,
+        "callId": "toolu_vrtx_01Q4MT8qduaNnFmZfFwAXtGq",
+        "files": [
+          {
+            "path": "/tmp/lw/known_repos_additions.yaml",
+            "description": "Fix-ready known_repos.yml additions: 24 verified entries (135 IVTs) + 2 flagged blockers. The Ask #2 quick-win MR."
+          }
+        ]
+      }
+    },
+    {
+      "type": "deliverables/presented",
+      "seq": 822,
+      "data": {
+        "turn": 15,
+        "callId": "toolu_vrtx_016iB2ZgLhMyKettyyGewacf",
+        "files": [
+          {
+            "path": "/tmp/lw/report_site/index.html",
+            "description": "Current root-cause report (Shiv-aligned Sankey, 4 runnable). Preview + download."
+          }
+        ]
+      }
+    },
+    {
+      "type": "deliverables/presented",
+      "seq": 862,
+      "data": {
+        "turn": 16,
+        "callId": "toolu_vrtx_01Rjsowyf9tKPCp2a8J1nkzg",
+        "files": [
+          {
+            "path": "/tmp/lw/report_site/index.html",
+            "description": "Updated root-cause report: Shiv-aligned Sankey + Deep-dive on the big sinks + known_repos appendix. Preview + download."
+          }
+        ]
+      }
+    },
+    {
+      "type": "deliverables/presented",
+      "seq": 896,
+      "data": {
+        "turn": 18,
+        "callId": "toolu_vrtx_01AAiAengZBXKMHbyPoxJT1f",
+        "files": [
+          {
+            "path": "/tmp/lw/sankey_qa.png",
+            "description": "Novel-fix remediation funnel (Sankey, Shiv-aligned): 3,389 scanned → 4 runnable."
+          }
+        ]
+      }
+    }
+  ],
+  "37f5a024-6fba-48a6-abab-82389aa1dae7": [
+    {
+      "type": "deliverables/presented",
+      "seq": 136,
+      "data": {
+        "turn": 1,
+        "callId": "toolu_vrtx_018Pqjra9bjFYVwCKfrfBsGs",
+        "files": [
+          {
+            "path": "/tmp/lw/two-sink-decomposition.md",
+            "description": "On Hold (548) + Missing novel-head (143) decomposition: granular breakdowns, describe/who/fix, measured vs inferred, exact JQL."
+          }
+        ]
+      }
+    }
+  ]
+}

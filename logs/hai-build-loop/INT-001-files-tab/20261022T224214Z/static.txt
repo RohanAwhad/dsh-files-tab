@@ -1,0 +1,7 @@
+syntax OK
+package.json OK
+client.js contract OK
+hooks OK
+no present routes
+no HTTP
+viewer-only DOM
