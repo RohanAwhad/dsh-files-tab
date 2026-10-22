@@ -1,0 +1,19 @@
+{
+  "session": {
+    "id": "session-dade5d78-7944-450b-83c7-fad5f95fc37e",
+    "title": "Implement intent int-001 in files tab",
+    "directory": "/home/rohan/1_Projects/dsh_plugins",
+    "project_id": null,
+    "created_ms": 1792696275013,
+    "updated_ms": 1792696295551
+  },
+  "messages": [
+    {
+      "id": "6963725a-0698-40eb-85bc-05786fbda5b0",
+      "seq": 1,
+      "role": "user",
+      "created_ms": 1792696295551,
+      "text": "/hai-implement-intent int-001 in dsh-files-tab"
+    }
+  ]
+}

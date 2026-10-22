@@ -1,0 +1,341 @@
+schema_version: "0.1"
+
+project:
+  id: dsh-files-tab
+  root: /home/rohan/1_Projects/dsh_plugins/dsh-files-tab
+
+snapshot:
+  source_session: session-76b698ce-88df-4d44-9267-5af6cb9b09a9
+  captured_through: tool-result:session-dade5d78-7944-450b-83c7-fad5f95fc37e:seq-853
+  semantics: current_state_at_capture
+  superseded_entries: omitted
+  historical_source: git
+
+evidence:
+  H1:
+    actor: human
+    type: direct_instruction
+    source_ref: 5d37ef3d-7b20-43f9-af20-a249bec34f63
+    quote: |
+      you see in the current deepseek harness UI, in the chat conversation window, there is Chat and Trajectory tabs at the top.
+
+      I want to add another tab which says "Files" and all the files, which were presented in the current session, will be listed there. So the present files tool output can also be populated in there, so that i can easily oppen files from there, instead of scrolling back the conversation.
+
+      Do you understand what i am asking for here? dont code, just do an initial recon and preliminary research on this, and tell me what you have understood. In structured format for like an executive. do not waste words on me, if they are not worth reading or wont help me to know if you understood or not.
+
+  H2:
+    actor: human
+    type: explicit_selection
+    source_ref: 5e435145-b650-47dc-bdc9-bab7ef5a9e6f
+    quote: |
+      okay this sounds good. /hai-checkpoint-intent this intent
+    proposal_ref: A1
+    selections:
+      implementation_approach: client-only local DSH plugin registering a conversation.view entry; no core patches
+      tab_position: order 5, so the header reads Chat - Files - Trajectory
+      empty_state: always-visible tab with an empty state
+      duplicates: one row per path, latest description wins, newest first, latest seq/index retained
+      history: auto-load older pages on first activation
+      actions: click opens the right-sidebar preview; row menu offers open in default app, reveal, and copy path
+      scope: viewed session's own present calls only; subagent child sessions excluded
+
+  H3:
+    actor: human
+    type: direct_instruction
+    source_ref: 56f8a731-4250-410c-8057-2448bad897d1
+    quote: |
+      thats fine. commit and push to a prrivate gh remote
+
+  A1:
+    actor: agent
+    type: proposal
+    source_ref: 5fecbb08-2941-428f-b539-1c0d3b8da150
+    summary: |
+      Executive recon brief proposed a client-only local plugin bundle that
+      registers a third "Files" conversation view tab. The tab lists the files
+      declared by the present tool across the viewed session, read from durable
+      deliverables/presented session events through the client event window;
+      rows open the right-sidebar preview and can open natively through the
+      shipped authenticated present routes. The brief also set out default
+      decisions for tab position, empty state, duplicate collapse, history
+      backfill, row actions, and scope, and stated the defaults applied unless
+      the human said otherwise.
+
+  H4:
+    actor: human
+    type: explicit_selection
+    source_ref: tool-result:session-dade5d78-7944-450b-83c7-fad5f95fc37e:seq-837,seq-853
+    quote: "not necessarily open in default app. i am thinking the same viewer functionality that present tools execution in the ui has. like open in sidebar in the dsh ui itself. nothing. else."
+    selections:
+      copy_path: "not necessarily open in default app. i am thinking the same viewer functionality that present tools execution in the ui has. like open in sidebar in the dsh ui itself. nothing. else."
+      error_handling: "Keep narrow boundary catches (Recommended)"
+      row_actions: "Viewer only — no row menu (Recommended)"
+
+human_approved:
+  intents:
+    - id: INT-001
+      scope: project
+      lifecycle: active
+      statement: >
+        Add a third "Files" tab to the DSH Web conversation view header that
+        lists every file declared through the present tool in the currently
+        viewed session and opens those files directly, removing the need to
+        scroll back through the conversation to find them.
+      evidence: [H1, H2]
+      decisions:
+        - id: DEC-001
+          statement: >
+            Implement the feature as a local, client-only DSH plugin bundle
+            that registers a new conversation.view entry, with an inert Host
+            row, no patches to shipped packages, and no Host API or session
+            format changes.
+          evidence: [H2]
+        - id: DEC-002
+          statement: >
+            Label the tab "Files" and register it at order 5 so the header
+            reads Chat, Files, Trajectory.
+          evidence: [H2]
+        - id: DEC-003
+          statement: >
+            Source the list from the session's durable deliverables/presented
+            events read through the client event window and folded across all
+            turns, not from chat prose or the per-turn delivery cards.
+          evidence: [H2]
+        - id: DEC-004
+          statement: >
+            Collapse entries to one row per path, newest first, using the
+            latest description and the latest event seq/index for native open.
+          evidence: [H2]
+        - id: DEC-005
+          statement: >
+            Keep the tab always visible for a session and show an empty state
+            when no file has been presented.
+          evidence: [H2]
+        - id: DEC-006
+          statement: >
+            Clicking a row (or pressing Enter/Space on it) opens the file in
+            the DSH right-sidebar viewer, the same viewer the present tool's
+            delivery cards use. Rows have no action menu: no native open in
+            the default application, no file-manager reveal, and no copy-path
+            action.
+          evidence: [H2, H4]
+        - id: DEC-007
+          statement: >
+            Pull older history pages on the tab's first activation so the list
+            covers the whole session rather than only the initially loaded
+            event window.
+          evidence: [H2]
+        - id: DEC-008
+          statement: >
+            Scope is the viewed session's own present declarations only;
+            files presented in child or subagent sessions are excluded.
+          evidence: [H2]
+        - id: DEC-009
+          statement: >
+            Keep the project root at /home/rohan/1_Projects/dsh_plugins/dsh-files-tab
+            and the plugin package name @local/dsh-files-tab.
+          evidence: [H3]
+
+      instructions:
+        - id: INS-001
+          statement: >
+            Narrow exception handling is explicitly authorized at exactly the
+            command boundaries needed to render bounded failure states: the
+            preview command and the history-backfill paging step. No other
+            try/catch or blanket error handling is approved for this plugin.
+          evidence: [H4]
+
+    - id: INT-002
+      scope: one_shot_operation
+      lifecycle: completed
+      statement: >
+        Reconnaissance of the DSH Web conversation tab mechanism, the present
+        tool's durable data path, and the available extension points,
+        delivered as a structured executive brief before any implementation.
+      evidence: [H1, H2]
+
+    - id: INT-003
+      scope: one_shot_operation
+      lifecycle: completed
+      statement: >
+        Publish the checkpoint project to a new private GitHub remote: create
+        the private repository, make the initial commit, and push it.
+      evidence: [H3]
+      decisions:
+        - id: DEC-010
+          statement: >
+            Host the project in a private GitHub repository under RohanAwhad
+            and push the checkpoint commit to its main branch.
+          evidence: [H3]
+
+agent_context:
+  research:
+    - id: RES-001
+      intent_ids: [INT-001, INT-002]
+      statement: >
+        Tabs are not hardcoded: conversation.view is a list Slot whose entries
+        declare id, order, and label. ui-conversation projects those entries,
+        ascending by order, into the header tab strip; the strip renders only
+        when more than one entry exists; only the active view is mounted; the
+        selected view is persisted per session; and the trajectory view is
+        filtered out when Developer Tools are disabled.
+      basis: shipped_client_source_inspection
+      source_ref: 5fecbb08-2941-428f-b539-1c0d3b8da150
+
+    - id: RES-002
+      intent_ids: [INT-001]
+      statement: >
+        The present tool validates that each path is an existing regular file,
+        then appends the durable session event deliverables/presented with
+        turn, callId, and files (path plus optional description) only on a
+        successful final result; failed or interrupted calls emit nothing.
+      basis: shipped_tool_source_inspection
+      source_ref: 5fecbb08-2941-428f-b539-1c0d3b8da150
+
+    - id: RES-003
+      intent_ids: [INT-001]
+      statement: >
+        The client SessionBinding exposes eventSource, an observable
+        contiguous Session event window with hasMore and live appends, and the
+        Session face exposes loadOlder() for older pages. deliverables/presented
+        is a known durable event type. The shipped deliverables UI folds that
+        data only per turn for its end-of-turn cards; no session-wide presented
+        file list exists.
+      basis: shipped_client_type_and_source_inspection
+      source_ref: 5fecbb08-2941-428f-b539-1c0d3b8da150
+
+    - id: RES-004
+      intent_ids: [INT-001]
+      statement: >
+        File opening already exists end to end: the right sidebar preview opens
+        a dsh-resource://file/session/<sessionId>/<path> address through
+        ctx.sidebarRight.openResource, and native open or reveal uses the
+        authenticated routes api/present.open (sessionId, seq, index) and
+        api/present.host, called with plain same-origin fetch.
+      basis: shipped_client_source_inspection
+      source_ref: 5fecbb08-2941-428f-b539-1c0d3b8da150
+
+    - id: RES-005
+      intent_ids: [INT-001]
+      statement: >
+        The local client-plugin pattern is already proven in this workspace by
+        @local/dsh-turn-rewind: a package declares dsh.bundle.patch plus
+        dsh.client inject list and exports ./client, the Host half is an inert
+        apply(), and client.js registers through window.__ModuleLoader__.load
+        with require available for React. No tsdown build step is involved for
+        these hand-written local bundles.
+      basis: workspace_plugin_inspection
+      source_ref: 5fecbb08-2941-428f-b539-1c0d3b8da150
+
+    - id: RES-006
+      intent_ids: [INT-001, INT-002]
+      statement: >
+        Upstream offers no shortcut: the running Harness is 0.2.0-rc.2, the
+        newest published release is 0.2.1-rc.2, and neither the installed
+        packages nor the 0.2.1 web-app dependency list contains a session-wide
+        file-list or Files-tab package.
+      basis: package_registry_inspection
+      source_ref: 5fecbb08-2941-428f-b539-1c0d3b8da150
+
+    - id: RES-007
+      intent_ids: [INT-001]
+      statement: >
+        Cross-plugin value imports are forbidden in client bundles, so the
+        plugin must copy the small browser-safe helpers it needs (file address
+        construction for the sidebar preview) and rely only on baseline modules
+        such as React.
+      basis: shipped_client_documentation_read
+      source_ref: 5fecbb08-2941-428f-b539-1c0d3b8da150
+
+  assumptions:
+    - id: ASM-001
+      intent_ids: [INT-001]
+      statement: >
+        The active client-hmr transport stat-polls each graph row's client
+        bundle, so editing a hand-written local client.js rebuilds the plugin
+        in the open page without a refresh.
+      status: agent_derived
+      consequence: >
+        If the poll does not cover this package, iteration needs a plugin
+        re-registration toggle or a page reload; no product behavior changes.
+
+    - id: ASM-002
+      intent_ids: [INT-001]
+      statement: >
+        Installing one more local bundle into the shared web profile stays
+        stable, despite the profile historically being rewritten by
+        refactory-dsh's healing.
+      status: agent_derived
+      consequence: >
+        If the bundle entry is reverted, the plugin disappears from the page
+        until reinstalled or the profile entry is made durable.
+
+    - id: ASM-003
+      intent_ids: [INT-001]
+      statement: >
+        The shipped present routes are an acceptable integration point for
+        native open and reveal; they are an internal HTTP contract of the
+        deliverables package rather than a published service.
+      status: agent_derived
+      consequence: >
+        A future version could change those routes and degrade or break the
+        row action menu; sidebar preview would remain available.
+
+    - id: ASM-004
+      intent_ids: [INT-001]
+      statement: >
+        Auto-loading the session's older history pages on first activation is
+        acceptable for typical session sizes.
+      status: agent_derived
+      consequence: >
+        Very long sessions may make the first open slow, requiring lazy paging
+        or a Host-side query instead of loading the browser event window fully.
+
+    - id: ASM-005
+      intent_ids: [INT-001]
+      statement: >
+        Files declared by present remain present and accessible when the tab is
+        used later.
+      status: unverified
+      consequence: >
+        A moved or deleted file will fail to preview or open; the existing
+        routes already answer 404/422 style failures.
+
+  observations:
+    - id: OBS-001
+      intent_ids: [INT-002]
+      statement: >
+        Recon completed: tab projection, present data path, file-open plumbing,
+        and the local client-plugin pattern were confirmed from shipped source
+        plus live client Slot inspection. No project code was written; the
+        investigation used read-only inspection commands only.
+      source_ref: 5fecbb08-2941-428f-b539-1c0d3b8da150
+
+    - id: OBS-002
+      intent_ids: [INT-001]
+      statement: >
+        At capture time the live client Slot registry showed conversation.view
+        occupied by chat (order 0) and trajectory (order 10), with replaceRisk
+        none, confirming a third entry can be added without replacing anything.
+      source_ref: 5fecbb08-2941-428f-b539-1c0d3b8da150
+
+    - id: OBS-003
+      intent_ids: [INT-001]
+      statement: >
+        The recon brief was approved by the human unchanged, and this
+        checkpoint was requested immediately after that approval.
+      source_ref: 5e435145-b650-47dc-bdc9-bab7ef5a9e6f
+
+    - id: OBS-004
+      intent_ids: [INT-003]
+      statement: >
+        A private GitHub repository was created at
+        https://github.com/RohanAwhad/dsh-files-tab and the checkpoint project
+        is committed and pushed to its main branch as the publication step of
+        this capture.
+      source_ref: 56f8a731-4250-410c-8057-2448bad897d1
+
+  unapproved_actions: []
+
+open_questions: []
+

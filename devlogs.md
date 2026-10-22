@@ -21,3 +21,11 @@
 - Re-fetched the transcript snapshot (`2026-10-22T15-07-08`); revalidated: 3 intents, 10 decisions, 7 research, 5 assumptions, 4 observations, 4 evidence.
 - Remote: private `github.com/RohanAwhad/dsh-files-tab`, branch `main`.
 
+
+## 2026-10-22 — hai-implement-intent INT-001: spec approved (v5)
+
+- Execution worktree `.hai-worktrees/INT-001-files-tab` on branch `hai/INT-001-files-tab` (base `f2f9838`), prepared with the hai-build-loop worktree helper; source checkout untouched.
+- Spec loop: v1 writer draft → fresh SPEC_REVIEWER round 1 FAIL (1 HUMAN_ESCALATION + 3 SPEC_BLOCKERs). Human escalation answered via the question tool and checkpointed: H4 added, DEC-006 overwritten to a viewer-only row interaction (row click/Enter/Space opens the DSH right-sidebar viewer; no row menu, no native open/reveal, no copy path), INS-001 authorizes exactly the narrow preview/backfill catch boundaries. Spec revisions v2/v3/v4/v5 through four more fresh independent reviewer rounds → **PASS** on v5 (`spec.md` sha256 `1ba3be3d…`, 2551 lines).
+- Authority: `.hai/state.yaml` sha256 `fd260550…` (341 lines; validator: 3 intents, 10 decisions, 1 instruction, 7 research, 5 assumptions, 4 observations, 0 unapproved actions, 5 evidence).
+- Evidence: `logs/hai-build-loop/{00-readiness,01-integration-harness-spike,02-human-escalation-resolution,spec-review-round-1..5}.md`; checkpoint snapshot `logs/hai-checkpoint/session-dade5d78…/2026-10-22T20-21-51/`.
+- Next: build loop — M1 plugin scaffold + client module + unit/static gates; M2 integration harness core + rendered core checks; M3 remaining rendered checks + installer round-trip + evidence; then final delivery summary.

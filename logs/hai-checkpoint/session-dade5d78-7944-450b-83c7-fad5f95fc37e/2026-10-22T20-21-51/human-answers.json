@@ -1,0 +1,41 @@
+{
+  "session_id": "session-dade5d78-7944-450b-83c7-fad5f95fc37e",
+  "notes": "Verbatim ask_user_question tool results (the human answers are delivered as tool results in DSH sessions, so fetch-session.ts does not surface them).",
+  "answers": [
+    {
+      "seq": 837,
+      "time": 1792700013447,
+      "toolCallId": "call_00_mgp8NNZrik9T2sUvRmWy5917",
+      "result": {
+        "answers": [
+          {
+            "id": "copy_path",
+            "selected": [],
+            "custom": "not necessarily open in default app. i am thinking the same viewer functionality that present tools execution in the ui has. like open in sidebar in the dsh ui itself. nothing. else."
+          },
+          {
+            "id": "error_handling",
+            "selected": [
+              "Keep narrow boundary catches (Recommended)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "seq": 853,
+      "time": 1792700488562,
+      "toolCallId": "call_00_VoMAeP0XPXjLBvdiwGqb6570",
+      "result": {
+        "answers": [
+          {
+            "id": "row_actions",
+            "selected": [
+              "Viewer only — no row menu (Recommended)"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
