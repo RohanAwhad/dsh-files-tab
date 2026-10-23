@@ -6,7 +6,7 @@ project:
 
 snapshot:
   source_session: session-76b698ce-88df-4d44-9267-5af6cb9b09a9
-  captured_through: 56f8a731-4250-410c-8057-2448bad897d1
+  captured_through: tool-result:session-dade5d78-7944-450b-83c7-fad5f95fc37e:seq-853
   semantics: current_state_at_capture
   superseded_entries: omitted
   historical_source: git
@@ -61,6 +61,16 @@ evidence:
       backfill, row actions, and scope, and stated the defaults applied unless
       the human said otherwise.
 
+  H4:
+    actor: human
+    type: explicit_selection
+    source_ref: tool-result:session-dade5d78-7944-450b-83c7-fad5f95fc37e:seq-837,seq-853
+    quote: "not necessarily open in default app. i am thinking the same viewer functionality that present tools execution in the ui has. like open in sidebar in the dsh ui itself. nothing. else."
+    selections:
+      copy_path: "not necessarily open in default app. i am thinking the same viewer functionality that present tools execution in the ui has. like open in sidebar in the dsh ui itself. nothing. else."
+      error_handling: "Keep narrow boundary catches (Recommended)"
+      row_actions: "Viewer only — no row menu (Recommended)"
+
 human_approved:
   intents:
     - id: INT-001
@@ -103,10 +113,12 @@ human_approved:
           evidence: [H2]
         - id: DEC-006
           statement: >
-            Clicking a row previews the file in the right sidebar; a row action
-            menu offers open in the default application and file-manager reveal
-            through the existing authenticated present routes.
-          evidence: [H2]
+            Clicking a row (or pressing Enter/Space on it) opens the file in
+            the DSH right-sidebar viewer, the same viewer the present tool's
+            delivery cards use. Rows have no action menu: no native open in
+            the default application, no file-manager reveal, and no copy-path
+            action.
+          evidence: [H2, H4]
         - id: DEC-007
           statement: >
             Pull older history pages on the tab's first activation so the list
@@ -123,6 +135,15 @@ human_approved:
             Keep the project root at /home/rohan/1_Projects/dsh_plugins/dsh-files-tab
             and the plugin package name @local/dsh-files-tab.
           evidence: [H3]
+
+      instructions:
+        - id: INS-001
+          statement: >
+            Narrow exception handling is explicitly authorized at exactly the
+            command boundaries needed to render bounded failure states: the
+            preview command and the history-backfill paging step. No other
+            try/catch or blanket error handling is approved for this plugin.
+          evidence: [H4]
 
     - id: INT-002
       scope: one_shot_operation

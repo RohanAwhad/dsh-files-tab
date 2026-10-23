@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: T-U-05 address: relative, ./ prefixes, cwd-relative, outside, and encoding
+ok 1 - T-U-05 address: relative, ./ prefixes, cwd-relative, outside, and encoding
+  ---
+  duration_ms: 0.86105
+  type: 'test'
+  ...
+# Subtest: T-U-07 basename: slash, backslash, bare name, and trailing separator
+ok 2 - T-U-07 basename: slash, backslash, bare name, and trailing separator
+  ---
+  duration_ms: 0.143516
+  type: 'test'
+  ...
+# Subtest: T-U-08 backfill decisions gate start and completion on the open session
+ok 3 - T-U-08 backfill decisions gate start and completion on the open session
+  ---
+  duration_ms: 0.866611
+  type: 'test'
+  ...
+# Subtest: T-U-15 once-per-activation guard holds through snapshot republication
+ok 4 - T-U-15 once-per-activation guard holds through snapshot republication
+  ---
+  duration_ms: 4.80479
+  type: 'test'
+  ...
+# Subtest: T-U-17 unmount cancels paging and a fresh activation starts a new loop
+ok 5 - T-U-17 unmount cancels paging and a fresh activation starts a new loop
+  ---
+  duration_ms: 1.180233
+  type: 'test'
+  ...
+# Subtest: T-U-13 INS-001 boundaries: preview, page, row model, and exactly two catch clauses
+ok 6 - T-U-13 INS-001 boundaries: preview, page, row model, and exactly two catch clauses
+  ---
+  duration_ms: 1.623137
+  type: 'test'
+  ...
+# Subtest: T-U-16 rendered failure surface and backfill status label
+ok 7 - T-U-16 rendered failure surface and backfill status label
+  ---
+  duration_ms: 0.949495
+  type: 'test'
+  ...
+# Subtest: T-U-01 fold: one row per exact path, newest first, latest description and coordinates
+ok 8 - T-U-01 fold: one row per exact path, newest first, latest description and coordinates
+  ---
+  duration_ms: 1.423635
+  type: 'test'
+  ...
+# Subtest: T-U-02 fold is order-independent across concatenated pages
+ok 9 - T-U-02 fold is order-independent across concatenated pages
+  ---
+  duration_ms: 0.324132
+  type: 'test'
+  ...
+# Subtest: T-U-03 validation ignores malformed data, file entries, transients, and other events
+ok 10 - T-U-03 validation ignores malformed data, file entries, transients, and other events
+  ---
+  duration_ms: 0.358476
+  type: 'test'
+  ...
+# Subtest: T-U-04 empty decision follows an empty fold
+ok 11 - T-U-04 empty decision follows an empty fold
+  ---
+  duration_ms: 0.162111
+  type: 'test'
+  ...
+# Subtest: T-U-14 scope fold uses only the viewed session's presented events
+ok 12 - T-U-14 scope fold uses only the viewed session's presented events
+  ---
+  duration_ms: 0.31765
+  type: 'test'
+  ...
+# Subtest: T-U-09 registration contract: one conversation.view entry and one inject face
+ok 13 - T-U-09 registration contract: one conversation.view entry and one inject face
+  ---
+  duration_ms: 3.144213
+  type: 'test'
+  ...
+# Subtest: T-U-10 module identity and loader contract
+ok 14 - T-U-10 module identity and loader contract
+  ---
+  duration_ms: 0.717364
+  type: 'test'
+  ...
+# Subtest: T-U-11 scaffold: package manifest, inert host row, patch, and client contract
+ok 15 - T-U-11 scaffold: package manifest, inert host row, patch, and client contract
+  ---
+  duration_ms: 5.402822
+  type: 'test'
+  ...
+# Subtest: T-U-12 read-only static scan: no browser storage keys and no HTTP
+ok 16 - T-U-12 read-only static scan: no browser storage keys and no HTTP
+  ---
+  duration_ms: 0.295349
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60.121601

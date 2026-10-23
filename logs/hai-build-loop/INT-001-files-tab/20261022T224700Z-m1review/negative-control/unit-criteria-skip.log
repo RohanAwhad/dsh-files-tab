@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: T-U-01 control
+ok 1 - T-U-01 control # SKIP
+  ---
+  duration_ms: 0.600887
+  type: 'test'
+  ...
+# Subtest: T-U-02 control
+ok 2 - T-U-02 control # SKIP
+  ---
+  duration_ms: 0.582513
+  type: 'test'
+  ...
+# Subtest: T-U-03 control
+ok 3 - T-U-03 control # SKIP
+  ---
+  duration_ms: 0.055774
+  type: 'test'
+  ...
+# Subtest: T-U-04 control
+ok 4 - T-U-04 control # SKIP
+  ---
+  duration_ms: 0.046466
+  type: 'test'
+  ...
+# Subtest: T-U-05 control
+ok 5 - T-U-05 control # SKIP
+  ---
+  duration_ms: 0.056605
+  type: 'test'
+  ...
+# Subtest: T-U-07 control
+ok 6 - T-U-07 control # SKIP
+  ---
+  duration_ms: 0.04816
+  type: 'test'
+  ...
+# Subtest: T-U-08 control
+ok 7 - T-U-08 control # SKIP
+  ---
+  duration_ms: 0.054701
+  type: 'test'
+  ...
+# Subtest: T-U-09 control
+ok 8 - T-U-09 control # SKIP
+  ---
+  duration_ms: 0.045134
+  type: 'test'
+  ...
+# Subtest: T-U-10 control
+ok 9 - T-U-10 control # SKIP
+  ---
+  duration_ms: 0.057877
+  type: 'test'
+  ...
+# Subtest: T-U-11 control
+ok 10 - T-U-11 control # SKIP
+  ---
+  duration_ms: 0.094997
+  type: 'test'
+  ...
+# Subtest: T-U-12 control
+ok 11 - T-U-12 control # SKIP
+  ---
+  duration_ms: 0.056966
+  type: 'test'
+  ...
+# Subtest: T-U-13 control
+ok 12 - T-U-13 control # SKIP
+  ---
+  duration_ms: 0.045464
+  type: 'test'
+  ...
+# Subtest: T-U-14 control
+ok 13 - T-U-14 control # SKIP
+  ---
+  duration_ms: 0.04876
+  type: 'test'
+  ...
+# Subtest: T-U-15 control
+ok 14 - T-U-15 control # SKIP
+  ---
+  duration_ms: 3.212874
+  type: 'test'
+  ...
+# Subtest: T-U-16 control
+ok 15 - T-U-16 control # SKIP
+  ---
+  duration_ms: 0.05924
+  type: 'test'
+  ...
+# Subtest: T-U-17 control
+ok 16 - T-U-17 control # SKIP
+  ---
+  duration_ms: 0.05375
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 16
+# todo 0
+# duration_ms 50.71983

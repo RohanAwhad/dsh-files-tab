@@ -1,0 +1,123 @@
+/home/rohan/1_Projects/dsh_plugins/dsh-files-tab/.hai-worktrees/INT-001-files-tab/logs/hai-build-loop/INT-001-files-tab/20261022T224700Z-m1review
+G-2 criteria: missing '# skipped 0'
+node --check: detected non-zero
+node --test: detected non-zero
+pipefail pipeline: detected non-zero
+unit criteria: complete run accepted
+unit criteria: fully skipped run rejected
+syntax OK
+package.json OK
+client.js contract OK
+hooks OK
+no present routes
+no HTTP
+viewer-only DOM
+TAP version 13
+# Subtest: T-U-05 address: relative, ./ prefixes, cwd-relative, outside, and encoding
+ok 1 - T-U-05 address: relative, ./ prefixes, cwd-relative, outside, and encoding
+  ---
+  duration_ms: 0.893681
+  type: 'test'
+  ...
+# Subtest: T-U-07 basename: slash, backslash, bare name, and trailing separator
+ok 2 - T-U-07 basename: slash, backslash, bare name, and trailing separator
+  ---
+  duration_ms: 0.169475
+  type: 'test'
+  ...
+# Subtest: T-U-08 backfill decisions gate start and completion on the open session
+ok 3 - T-U-08 backfill decisions gate start and completion on the open session
+  ---
+  duration_ms: 0.646913
+  type: 'test'
+  ...
+# Subtest: T-U-15 once-per-activation guard holds through snapshot republication
+ok 4 - T-U-15 once-per-activation guard holds through snapshot republication
+  ---
+  duration_ms: 4.294344
+  type: 'test'
+  ...
+# Subtest: T-U-17 unmount cancels paging and a fresh activation starts a new loop
+ok 5 - T-U-17 unmount cancels paging and a fresh activation starts a new loop
+  ---
+  duration_ms: 1.461207
+  type: 'test'
+  ...
+# Subtest: T-U-13 INS-001 boundaries: preview, page, row model, and exactly two catch clauses
+ok 6 - T-U-13 INS-001 boundaries: preview, page, row model, and exactly two catch clauses
+  ---
+  duration_ms: 1.266345
+  type: 'test'
+  ...
+# Subtest: T-U-16 rendered failure surface and backfill status label
+ok 7 - T-U-16 rendered failure surface and backfill status label
+  ---
+  duration_ms: 0.966888
+  type: 'test'
+  ...
+# Subtest: T-U-01 fold: one row per exact path, newest first, latest description and coordinates
+ok 8 - T-U-01 fold: one row per exact path, newest first, latest description and coordinates
+  ---
+  duration_ms: 1.26973
+  type: 'test'
+  ...
+# Subtest: T-U-02 fold is order-independent across concatenated pages
+ok 9 - T-U-02 fold is order-independent across concatenated pages
+  ---
+  duration_ms: 0.235258
+  type: 'test'
+  ...
+# Subtest: T-U-03 validation ignores malformed data, file entries, transients, and other events
+ok 10 - T-U-03 validation ignores malformed data, file entries, transients, and other events
+  ---
+  duration_ms: 0.310317
+  type: 'test'
+  ...
+# Subtest: T-U-04 empty decision follows an empty fold
+ok 11 - T-U-04 empty decision follows an empty fold
+  ---
+  duration_ms: 0.151772
+  type: 'test'
+  ...
+# Subtest: T-U-14 scope fold uses only the viewed session's presented events
+ok 12 - T-U-14 scope fold uses only the viewed session's presented events
+  ---
+  duration_ms: 0.3333
+  type: 'test'
+  ...
+# Subtest: T-U-09 registration contract: one conversation.view entry and one inject face
+ok 13 - T-U-09 registration contract: one conversation.view entry and one inject face
+  ---
+  duration_ms: 3.429376
+  type: 'test'
+  ...
+# Subtest: T-U-10 module identity and loader contract
+ok 14 - T-U-10 module identity and loader contract
+  ---
+  duration_ms: 0.750736
+  type: 'test'
+  ...
+# Subtest: T-U-11 scaffold: package manifest, inert host row, patch, and client contract
+ok 15 - T-U-11 scaffold: package manifest, inert host row, patch, and client contract
+  ---
+  duration_ms: 2.295508
+  type: 'test'
+  ...
+# Subtest: T-U-12 read-only static scan: no browser storage keys and no HTTP
+ok 16 - T-U-12 read-only static scan: no browser storage keys and no HTTP
+  ---
+  duration_ms: 0.275492
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64.646072
+fd260550420f5f04b2ae29fe72ddec49107b1119f5e60f40eab7d3796225f0c2  .hai/state.yaml
+valid: 3 intents, 10 decisions, 1 instructions, 7 research, 5 assumptions, 4 observations, 0 unapproved actions, 5 evidence, 0 open questions
+DRIVER_EXIT=0

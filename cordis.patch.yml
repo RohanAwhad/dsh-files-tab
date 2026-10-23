@@ -1,0 +1,4 @@
+# Files-tab bundle: one inert Host row carrying the Client half.
+- insert:
+    - id: files-tab
+      name: '@local/dsh-files-tab'
