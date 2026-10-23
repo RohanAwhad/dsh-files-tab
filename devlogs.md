@@ -38,3 +38,9 @@
 - M3 run `20261022T234720Z-m3`: full ordered §12.1 gate list G-0→G-1→G-2→G-3→G-4→G-5→G-7→G-8→G-9→G-6→G-10 under `set -Eeuo pipefail`; evidence `logs/hai-build-loop/INT-001-files-tab/20261022T234720Z-m3/` (`gates.exit-codes.txt`, `SUMMARY.md`, `TRACEABILITY.md`, `traceability.json`, `provision.json`, `ui-checks.json`, `cleanup.json`, live-profile/installer evidence, 11 screenshots).
 - Result: all eleven gates finished OK in the ordered list `G-0 G-1 G-2 G-3 G-4 G-5 G-7 G-8 G-9 G-6 G-10` (`20261022T234720Z-m3/gates.exit-codes.txt`); driver exit 0, `finalize.json` exit 0 and `dsh_home_absent: true`; measured details (`G-2` 16/16, `G-5` 13/13, `G-7` one-row installer delta + post-remove dump equality, `G-9` `6cb39296…`) in `20261022T234720Z-m3/SUMMARY.md`.
 - Residuals: F-5-01 NIT (spec §10.6 omits T-S-06; no gate impact); M2-01…M2-04 NITs disclosed, not fixed (a tracked `integration/` edit falls outside the G-6/G-10 allowlist); M-01…M-08 remain human checks; rendered evidence is from the disposable isolated instance (ASM-006/SD-08); fixture-scope live-session disclosure. No commit in M3.
+
+## 2026-10-23 — INT-001 live delivery: merged and installed
+
+- Merged `hai/INT-001-files-tab` into `main` (merge commit `b217db5`) and pushed `origin/main`.
+- Installed the bundle into the live `web` profile via the plugin manager (`install_bundle` tool, target = repo root): `application: applied`, no warnings. Profile now links `@local/dsh-files-tab` and lists it in `dsh.profile.bundles`; the composed Host row is `files-tab` (`include:files-tab`).
+- The Files tab loads in the GUI after a browser page refresh (new client-graph rows are not hot-added by client-hmr); after reload the header reads Chat · Files · Trajectory and row clicks open the right-sidebar viewer.
