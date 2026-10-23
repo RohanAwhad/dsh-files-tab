@@ -29,3 +29,12 @@
 - Authority: `.hai/state.yaml` sha256 `fd260550…` (341 lines; validator: 3 intents, 10 decisions, 1 instruction, 7 research, 5 assumptions, 4 observations, 0 unapproved actions, 5 evidence).
 - Evidence: `logs/hai-build-loop/{00-readiness,01-integration-harness-spike,02-human-escalation-resolution,spec-review-round-1..5}.md`; checkpoint snapshot `logs/hai-checkpoint/session-dade5d78…/2026-10-22T20-21-51/`.
 - Next: build loop — M1 plugin scaffold + client module + unit/static gates; M2 integration harness core + rendered core checks; M3 remaining rendered checks + installer round-trip + evidence; then final delivery summary.
+
+## 2026-10-22 — hai-build-loop INT-001: M1/M2 accepted; M3 integrated gate run
+
+- Accepted milestones: M1 `44f1cde` (plugin bundle `package.json`/`index.js`/`cordis.patch.yml`/`client.js` + `tests/`, 16 T-U tests), M2 `c6eddda` (offline `integration/` harness: provisioner, Playwright UI checks, cleanup). Independent reviews: M1 PASS, M2 PASS with NITs M2-01…M2-04.
+- Commits already on `hai/INT-001-files-tab`: `06f5462` (reviewer-approved spec v5), `44f1cde` (M1), `c6eddda` (M2); M3 adds no commit.
+- Spec v5 (`1ba3be3d…`, 2551 lines); authority `.hai/state.yaml` (`fd260550…`); worktree `.hai-worktrees/INT-001-files-tab`, branch `hai/INT-001-files-tab`, base `f2f9838`.
+- M3 run `20261022T234720Z-m3`: full ordered §12.1 gate list G-0→G-1→G-2→G-3→G-4→G-5→G-7→G-8→G-9→G-6→G-10 under `set -Eeuo pipefail`; evidence `logs/hai-build-loop/INT-001-files-tab/20261022T234720Z-m3/` (`gates.exit-codes.txt`, `SUMMARY.md`, `TRACEABILITY.md`, `traceability.json`, `provision.json`, `ui-checks.json`, `cleanup.json`, live-profile/installer evidence, 11 screenshots).
+- Result: all eleven gates finished OK in the ordered list `G-0 G-1 G-2 G-3 G-4 G-5 G-7 G-8 G-9 G-6 G-10` (`20261022T234720Z-m3/gates.exit-codes.txt`); driver exit 0, `finalize.json` exit 0 and `dsh_home_absent: true`; measured details (`G-2` 16/16, `G-5` 13/13, `G-7` one-row installer delta + post-remove dump equality, `G-9` `6cb39296…`) in `20261022T234720Z-m3/SUMMARY.md`.
+- Residuals: F-5-01 NIT (spec §10.6 omits T-S-06; no gate impact); M2-01…M2-04 NITs disclosed, not fixed (a tracked `integration/` edit falls outside the G-6/G-10 allowlist); M-01…M-08 remain human checks; rendered evidence is from the disposable isolated instance (ASM-006/SD-08); fixture-scope live-session disclosure. No commit in M3.
