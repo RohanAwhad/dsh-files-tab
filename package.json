@@ -2,6 +2,7 @@
   "name": "@local/dsh-files-tab",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Files tab listing files presented in the viewed session.",
   "exports": {
