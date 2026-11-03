@@ -105,6 +105,22 @@ export function assertIsolatedHome(home) {
   );
 }
 
+/**
+ * Environment keys scrubbed from the isolated server's environment.
+ *
+ * The shipped session-header "open in app" control and the present delivery card
+ * resolve their desktop actions from the Host's environment: on Linux
+ * `canOpenNativePath` is `DISPLAY`/`WAYLAND_DISPLAY`-dependent
+ * (`dsh-native-command/lib/index.js:205-211`), so a desktop-enabled shell makes the
+ * preferred application `filemanager` (an untolerated icon 404) and makes the
+ * delivery card GET `/api/present.open` for its actions (which spec T-I-10 asserts
+ * never happens), while the delivered tolerance set was defined against the
+ * "no desktop host" state. Pinning the detached server to no desktop session keeps
+ * the rendered gate deterministic instead of environment-dependent; it removes
+ * shipped desktop-only traffic and widens no tolerance.
+ */
+export const SERVER_ENV_SCRUB = ['DISPLAY', 'WAYLAND_DISPLAY'];
+
 export function dshPath() {
   const found = spawnSync('bash', ['-c', 'command -v dsh'], { encoding: 'utf8' });
   assert(found.status === 0 && found.stdout.trim() !== '', 'dsh is not on PATH');
@@ -269,9 +285,11 @@ export function startDetachedServer({ home, profile, cwd = WORKTREE_ROOT, logFil
   assertIsolatedHome(home);
   ensureDir(path.dirname(logFile));
   const fd = fs.openSync(logFile, 'a');
+  const env = { ...process.env, DSH_HOME: path.resolve(home) };
+  for (const key of SERVER_ENV_SCRUB) delete env[key];
   const child = spawn('dsh', ['--profile', profile, '--port', '0', '--no-open'], {
     cwd,
-    env: { ...process.env, DSH_HOME: path.resolve(home) },
+    env,
     detached: true,
     stdio: ['ignore', fd, fd],
   });

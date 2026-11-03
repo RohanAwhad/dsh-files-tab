@@ -1,19 +1,26 @@
 #!/usr/bin/env node
 /**
- * INT-001 integration provisioner (spec §6.9, §10.2, G-4).
+ * INT-001 + INT-004 integration provisioner (spec §6.9, §10.2, G-4).
  *
- * Creates a disposable DSH home, stages the six pinned fixture logs as
- * byte-identical read-only copies, writes the pinned workspace.json, creates the
- * isolated profile from the shipped web template, installs the worktree bundle,
- * boots the detached server, proves the fixtures are discovered and openable, and
- * emits one JSON document on stdout (the gate tees it to provision.json).
+ * Creates a disposable DSH home, stages the seven pinned fixture logs as
+ * byte-identical read-only copies, writes the pinned three-workspace workspace.json,
+ * creates the isolated profile from the shipped web template, installs the worktree
+ * bundle, boots the detached server, proves the fixtures are discovered and
+ * openable, and emits one JSON document on stdout (the gate tees it to
+ * provision.json).
+ *
+ * INT-004 adds the two FIX-5 PDFs to the mandatory referenced set (loud
+ * `fixture-missing`/`fixture-changed` preconditions), records the five
+ * transcript-referenced `/tmp` paths verbatim without failing on them, and creates
+ * the sparse `$RUN/oversize.pdf` probe file for the shipped route's 413 bound.
  *
  * Safety: every dsh command runs with DSH_HOME=<RUN>/dsh-home. The live home is
- * only read (six source logs + a stat snapshot of ~/.dsh/sessions).
+ * only read (seven source logs + a stat snapshot of ~/.dsh/sessions).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { zstdDecompressSync } from 'node:zlib';
 
 import * as browser from './lib/browser.mjs';
 import * as common from './lib/common.mjs';
@@ -23,6 +30,7 @@ import {
   PLUGIN_ID,
   PROFILE_NAME,
   REFERENCED_FILES,
+  TRANSCRIPT_REFERENCED_FILES,
   UI_FIXTURES,
   WORKSPACE_DOC,
   WORKSPACE_UNIT,
@@ -39,6 +47,9 @@ const URL_FILE = path.join(RUN_DIR, 'web-url.txt');
 const SERVER_LOG = path.join(RUN_DIR, 'isolated-web.log');
 const DUMP_INSTALLED = path.join(RUN_DIR, 'isolated-dump-config.txt');
 const ADD_LOG = path.join(RUN_DIR, 'plugin-add.txt');
+const OVERSIZE_BYTES = 20971521;
+const OVERSIZE_FILE = path.join(RUN_DIR, 'oversize.pdf');
+const ZSTD_MAGIC = Buffer.from([0x28, 0xb5, 0x2f, 0xfd]);
 
 const result = {
   status: 'running',
@@ -58,6 +69,9 @@ const result = {
   sourceFixtures: {},
   fixtures: [],
   referencedFiles: [],
+  transcriptReferencedFiles: [],
+  transcriptImageReferences: [],
+  oversizeProbe: {},
   workspace: {},
   profileEvidence: {},
   web: {},
@@ -73,6 +87,172 @@ function log(message) {
 
 function fail(message, details) {
   throw new common.HarnessError(message, details);
+}
+
+/**
+ * A loud fixture precondition failure (ASM-007/ASM-012): the run stops before any
+ * check and `provision.json` records `status: "fail"` with the fixture, the reason
+ * (`fixture-missing` / `fixture-changed`) and the expected/observed sha256.
+ */
+function preconditionFailure({ reason, fixture, file, expected, observed, expectedBytes, observedBytes, message }) {
+  throw new common.HarnessError(message, {
+    precondition: {
+      reason,
+      fixture: fixture ?? null,
+      path: file ?? null,
+      expected: expected ?? null,
+      observed: observed ?? null,
+      expectedBytes: expectedBytes ?? null,
+      observedBytes: observedBytes ?? null,
+    },
+  });
+}
+
+/** The fixture whose workspace cwd most specifically owns an absolute path. */
+function fixtureOwningPath(filePath) {
+  let owner = null;
+  for (const fixture of FIXTURES) {
+    const prefix = `${fixture.cwd.replace(/\/+$/, '')}/`;
+    if (filePath.startsWith(prefix) && (owner === null || fixture.cwd.length > owner.cwd.length)) {
+      owner = fixture;
+    }
+  }
+  return owner;
+}
+
+/** Fail loudly before hashing when a pinned source log is absent (T-I-01, ASM-012). */
+function assertFixtureSourcesPresent() {
+  for (const fixture of FIXTURES) {
+    const source = common.fixtureSourcePath(fixture);
+    if (!fs.existsSync(source)) {
+      preconditionFailure({
+        reason: 'fixture-missing',
+        fixture: fixture.id,
+        file: source,
+        expected: fixture.sha256,
+        expectedBytes: fixture.bytes,
+        message: `pinned fixture source for ${fixture.id} is missing: ${source} (ASM-007)`,
+      });
+    }
+  }
+}
+
+/**
+ * Read every record of a concatenated-frame `.jsonl.zstd` session log. The shipped
+ * writer appends one independently decodable frame per write (224 frames in FIX-5),
+ * so the log is decoded frame by frame; a frame start is located by the Zstandard
+ * magic and an offset that does not decode to JSON records is skipped.
+ */
+function readSessionRecords(file) {
+  const bytes = fs.readFileSync(file);
+  const offsets = [];
+  for (let at = bytes.indexOf(ZSTD_MAGIC); at !== -1; at = bytes.indexOf(ZSTD_MAGIC, at + 4)) {
+    offsets.push(at);
+  }
+  const seen = new Set();
+  const records = [];
+  for (const offset of offsets) {
+    let text;
+    try {
+      text = zstdDecompressSync(bytes.subarray(offset)).toString('utf8');
+    } catch {
+      continue;
+    }
+    for (const line of text.split('\n')) {
+      if (line === '' || seen.has(line)) continue;
+      let record;
+      try {
+        record = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      seen.add(line);
+      records.push(record);
+    }
+  }
+  return records;
+}
+
+/**
+ * The markdown image references the fixture transcripts carry (spec §10.2 note):
+ * recorded so the expected chat `api/file` traffic is evidence, not an assumption.
+ * Template placeholders (`<path/to/image.png>`) and split-text artifacts are
+ * skipped; each kept reference is resolved against the fixture's cwd.
+ */
+const MARKDOWN_IMAGE = /!\[[^\]]*\]\(([^)\s]+)\)/g;
+const PLAUSIBLE_IMAGE_PATH = /^[^<>"',\s]+[.](?:png|jpe?g|gif|webp|svg|avif)$/i;
+
+function discoverTranscriptImageReferences() {
+  for (const fixture of FIXTURES.filter((entry) => entry.transcriptImageScan === true)) {
+    const records = readSessionRecords(common.fixtureSourcePath(fixture));
+    const references = new Map();
+    for (const record of records) {
+      for (const match of JSON.stringify(record).matchAll(MARKDOWN_IMAGE)) {
+        const raw = match[1];
+        if (!PLAUSIBLE_IMAGE_PATH.test(raw)) continue;
+        const resolvedPath = raw.startsWith('/') ? raw : path.posix.join(fixture.cwd, raw);
+        references.set(`${raw}\u0000${resolvedPath}`, {
+          fixture: fixture.id,
+          raw,
+          resolvedPath,
+          exists: fs.existsSync(resolvedPath),
+        });
+      }
+    }
+    result.transcriptImageReferences.push(...references.values());
+    log(`transcript images: ${fixture.id} records ${records.length} events, ${references.size} image references`);
+  }
+}
+
+/**
+ * The sparse 20971521-byte probe file the shipped route's 413 bound is proven
+ * against (T-I-15b). Run evidence only: never a fixture, never committed.
+ */
+function createOversizeProbe() {
+  if (fs.existsSync(OVERSIZE_FILE)) fs.rmSync(OVERSIZE_FILE, { force: true });
+  const fd = fs.openSync(OVERSIZE_FILE, 'w');
+  try {
+    fs.ftruncateSync(fd, OVERSIZE_BYTES);
+  } finally {
+    fs.closeSync(fd);
+  }
+  const st = fs.statSync(OVERSIZE_FILE);
+  const allocatedBytes = st.blocks * 512;
+  if (st.size !== OVERSIZE_BYTES) {
+    fail(`oversize probe file has ${st.size} bytes, expected ${OVERSIZE_BYTES}`, { file: OVERSIZE_FILE });
+  }
+  result.oversizeProbe = {
+    file: OVERSIZE_FILE,
+    bytes: st.size,
+    allocatedBytes,
+    sparse: allocatedBytes < st.size,
+    purpose: 'shipped GET/HEAD /api/file 413 byte-limit probe (spec §6.9, T-I-15b)',
+  };
+  log(`oversize probe: ${OVERSIZE_FILE} ${st.size} bytes (sparse=${allocatedBytes < st.size})`);
+}
+
+/**
+ * The five transcript-referenced `/tmp` paths: recorded verbatim, never a
+ * precondition (spec §10.2). `sha256`/`bytes`/`matchesPin` only when present.
+ */
+function recordTranscriptReferencedFiles() {
+  for (const file of TRANSCRIPT_REFERENCED_FILES) {
+    if (!fs.existsSync(file.path)) {
+      result.transcriptReferencedFiles.push({ path: file.path, exists: false });
+      continue;
+    }
+    const st = common.statOf(file.path);
+    const sha256 = common.sha256File(file.path);
+    result.transcriptReferencedFiles.push({
+      path: file.path,
+      exists: true,
+      sha256,
+      bytes: st.size,
+      matchesPin: sha256 === file.sha256 && st.size === file.bytes,
+    });
+  }
+  const present = result.transcriptReferencedFiles.filter((entry) => entry.exists === true).length;
+  log(`transcript-referenced files: ${TRANSCRIPT_REFERENCED_FILES.length} recorded, ${present} present on this host`);
 }
 
 function writeCommandLog(file, command) {
@@ -109,6 +289,14 @@ async function verifyWorktree() {
     dsh: common.dshVersion(),
     playwright: common.playwrightVersion(),
     dshRuntimeRoot: common.dshRuntimeRoot(),
+    serverEnv: {
+      desktopSession: 'absent (pinned)',
+      removedEnvKeys: common.SERVER_ENV_SCRUB,
+      why:
+        'the shipped open-in-app surface is DISPLAY/WAYLAND_DISPLAY-dependent; pinning the detached server to '
+        + 'no desktop session keeps the rendered gate deterministic and removes shipped desktop-only traffic '
+        + '(see common.mjs SERVER_ENV_SCRUB)',
+    },
   };
 }
 
@@ -169,11 +357,18 @@ function snapshotLiveSessionsBefore() {
   for (const source of snapshot.fixtureSources) {
     const fixture = FIXTURES.find((entry) => entry.id === source.fixture);
     if (source.sha256 !== fixture.sha256 || source.bytes !== fixture.bytes) {
-      fail(
-        `pinned fixture ${fixture.id} source drifted (${fixture.sha256} / ${fixture.bytes} bytes expected; `
-          + `got ${source.sha256} / ${source.bytes}); replace the pinned fixture per ASM-007`,
-        { file: source.path },
-      );
+      preconditionFailure({
+        reason: 'fixture-changed',
+        fixture: fixture.id,
+        file: source.path,
+        expected: fixture.sha256,
+        observed: source.sha256,
+        expectedBytes: fixture.bytes,
+        observedBytes: source.bytes,
+        message:
+          `pinned fixture ${fixture.id} source drifted (${fixture.sha256} / ${fixture.bytes} bytes expected; `
+          + `got ${source.sha256} / ${source.bytes} bytes); replace the pinned fixture per ASM-007/ASM-012`,
+      });
     }
   }
   result.sourceFixtures = { file: beforeFile, fixtures: snapshot.fixtureSources };
@@ -232,28 +427,47 @@ function stageFixtures({ writable = false, label = 'read-only copy in the dispos
   }
 }
 
+/**
+ * The three mandatory referenced files (REFERENCED_FILES): existence + sha256 +
+ * bytes are preconditions, so a missing or drifted member exits non-zero with
+ * `fixture-missing`/`fixture-changed` before any check runs (spec T-I-01).
+ */
 function verifyReferencedFiles() {
   for (const file of REFERENCED_FILES) {
+    const owner = fixtureOwningPath(file.path);
     if (!fs.existsSync(file.path)) {
-      fail(`referenced fixture file is missing: ${file.path} (ASM-007)`);
+      preconditionFailure({
+        reason: 'fixture-missing',
+        fixture: owner?.id ?? null,
+        file: file.path,
+        expected: file.sha256,
+        expectedBytes: file.bytes,
+        message: `mandatory referenced fixture file is missing: ${file.path} (ASM-007)`,
+      });
     }
     const st = common.statOf(file.path);
     const sha = common.sha256File(file.path);
     if (sha !== file.sha256 || st.size !== file.bytes) {
-      fail(`referenced fixture file drifted: ${file.path}`, {
+      preconditionFailure({
+        reason: 'fixture-changed',
+        fixture: owner?.id ?? null,
+        file: file.path,
         expected: file.sha256,
-        actual: sha,
+        observed: sha,
         expectedBytes: file.bytes,
-        actualBytes: st.size,
+        observedBytes: st.size,
+        message: `mandatory referenced fixture file drifted: ${file.path} (ASM-007)`,
       });
     }
     result.referencedFiles.push({
+      fixture: owner?.id ?? null,
       path: file.path,
       sha256: sha,
       bytes: st.size,
       match: true,
     });
   }
+  log(`mandatory referenced files: ${result.referencedFiles.length}/${REFERENCED_FILES.length} match their pins`);
 }
 
 function validateWorkspaceRecord(record) {
@@ -288,6 +502,9 @@ async function writeWorkspaceDocument() {
     });
   }
   const workspaceIds = Object.keys(WORKSPACE_DOC.tables.workspaces);
+  if (workspaceIds.length !== 3) {
+    fail(`pinned workspace.json must list the three pinned workspaces, got ${workspaceIds.length}`, { workspaceIds });
+  }
   if (JSON.stringify(parsedGlobal.data.workspaceIds) !== JSON.stringify(workspaceIds)) {
     fail('workspaceIds are not exactly the keys of tables.workspaces', {
       workspaceIds: parsedGlobal.data.workspaceIds,
@@ -600,7 +817,9 @@ async function proveDiscovery() {
     const sidebar = { listed: [], fix3c: null, expansions: [] };
     const groups = new Map();
     for (const fixture of UI_FIXTURES) {
-      const workspaceTitle = fixture.cwd === '/home/rohan/1_Projects/dsh_ios_app' ? 'dsh_ios_app' : 'lightwell';
+      // The pinned fixture manifest owns the sidebar workspace title (§10.2), so a
+      // third workspace cannot silently break the sidebar-click fallback.
+      const workspaceTitle = fixture.workspaceTitle;
       if (!groups.has(workspaceTitle)) groups.set(workspaceTitle, []);
       groups.get(workspaceTitle).push(fixture);
     }
@@ -651,6 +870,9 @@ async function proveDiscovery() {
     const missing = sidebar.listed.filter((entry) => !entry.visible);
     if (missing.length > 0) fail('sidebar discovery failed for fixture sessions', { missing, sidebar });
     if (records.length !== UI_FIXTURES.length) fail('not every listed fixture session opened', records);
+    if (sidebar.listed.length !== UI_FIXTURES.length) {
+      fail('the sidebar discovery record does not cover every listed fixture', { sidebar });
+    }
     result.discovery = {
       sidebar,
       opened: records,
@@ -699,9 +921,13 @@ async function main() {
   common.ensureDir(RUN_DIR);
   await verifyWorktree();
   clearPreviousRun();
+  assertFixtureSourcesPresent();
   const before = snapshotLiveSessionsBefore();
   stageFixtures({ writable: true, label: '0644 warm-up copy (derived projection cache only)' });
   verifyReferencedFiles();
+  recordTranscriptReferencedFiles();
+  discoverTranscriptImageReferences();
+  createOversizeProbe();
   await writeWorkspaceDocument();
   createProfile();
   await warmProjectionCache();
@@ -742,7 +968,13 @@ async function main() {
       dumpHasFilesTabRow: result.profileEvidence.dumpHasFilesTabRow,
       server: result.web,
       fixtures: result.fixtures.map((fixture) => ({ fixture: fixture.fixture, sha256: fixture.sha256, match: fixture.match })),
-      referencedFiles: result.referencedFiles.map((file) => ({ path: file.path, sha256: file.sha256 })),
+      fixtureCount: result.fixtures.length,
+      referencedFiles: result.referencedFiles.map((file) => ({ path: file.path, sha256: file.sha256, bytes: file.bytes, fixture: file.fixture })),
+      referencedFileCount: result.referencedFiles.length,
+      transcriptReferencedFiles: result.transcriptReferencedFiles,
+      transcriptReferencedFileCount: result.transcriptReferencedFiles.length,
+      transcriptImageReferences: result.transcriptImageReferences,
+      oversizeProbe: result.oversizeProbe,
       workspaceValidation: result.workspace.validation,
       discovery: result.discovery,
       warmup: {
@@ -775,17 +1007,30 @@ try {
       await common.stopProcessByPid(info.pid);
     }
   }
+  const precondition = error.details?.precondition ?? null;
   const failure = {
     status: 'fail',
     gate: 'G-4',
     check: 'T-I-01',
     generatedAt: common.isoNow(),
+    reason: precondition?.reason ?? 'harness-error',
+    fixture: precondition?.fixture ?? null,
+    path: precondition?.path ?? null,
+    expected: precondition?.expected ?? null,
+    observed: precondition?.observed ?? null,
+    expectedBytes: precondition?.expectedBytes ?? null,
+    observedBytes: precondition?.observedBytes ?? null,
     error: error.message,
     details: error.details ?? null,
     stack: error.stack,
     partial: result,
   };
   common.writeJson(path.join(RUN_DIR, 'provision-error.json'), failure);
+  // The gate tees stdout to provision.json: a precondition failure must land there
+  // with its fixture/reason/expected/observed fields (spec T-I-01, ASM-012).
+  await new Promise((resolve) => {
+    process.stdout.write(`${JSON.stringify(failure, null, 2)}\n`, resolve);
+  });
   process.stderr.write(`[provision] FAIL: ${error.message}\n`);
   if (error.details !== undefined) process.stderr.write(`[provision] details: ${JSON.stringify(error.details)}\n`);
 }

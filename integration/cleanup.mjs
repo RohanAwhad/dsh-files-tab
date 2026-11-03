@@ -84,7 +84,7 @@ async function main() {
   };
   log(`isolated home: ${JSON.stringify(result.isolatedHome)}`);
 
-  // 4) The six pinned live sources must be unchanged (content + size + mtime).
+  // 4) The seven pinned live sources must be unchanged (content + size + mtime).
   const fixtureChecks = [];
   const { snapshot: afterSnapshot, entries: afterEntries } = common.sessionsSnapshotWithMap(FIXTURES);
   for (const fixture of FIXTURES) {
@@ -153,7 +153,8 @@ async function main() {
     externalChangesSample: externalChanges.slice(0, 10),
     note:
       'the live DSH home is shared with the human session that is writing its own log; changes outside the '
-      + `six pinned fixture dirs (${UI_FIXTURES.length + 1} fixtures) are recorded as external activity, not attributed to this harness`,
+      + `${UI_FIXTURES.length + 1} pinned fixture dirs (${FIXTURES.length} staged fixture logs) are recorded as `
+      + 'external activity, not attributed to this harness',
   };
   log(`live sources unchanged=${sourceUnchanged}; fixture dirs unchanged=${allFixtureDirsUnchanged}; external changes=${externalChanges.length}`);
 
