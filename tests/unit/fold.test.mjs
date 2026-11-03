@@ -123,15 +123,17 @@ test('T-U-03 validation ignores malformed data, file entries, transients, and ot
 });
 
 test('T-U-04 empty decision follows an empty fold', () => {
-  const emptyModels = testing.rowModels(testing.foldRows(eventWindow([])), null);
+  const downloadOf = () => ({ state: 'unresolved' });
+  const emptyModels = testing.rowModels(testing.foldRows(eventWindow([])), null, downloadOf);
   assert.equal(emptyModels.empty, true);
   assert.equal(emptyModels.length, 0);
 
   const models = testing.rowModels(testing.foldRows(eventWindow([
     presentedEntry(1, [{ path: 'a.md' }]),
-  ])), null);
+  ])), null, downloadOf);
   assert.equal(models.empty, false);
   assert.equal(models.length, 1);
+  assert.deepEqual(toHost(models[0].download), { state: 'unresolved' });
 });
 
 test('T-U-14 scope fold uses only the viewed session\'s presented events', () => {

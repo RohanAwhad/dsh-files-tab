@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { eventWindow, presentedEntry } from '../helpers/events.mjs';
+import { toHost } from '../helpers/host.mjs';
 import { loadClient } from '../helpers/load-client.mjs';
 import { CLIENT_SOURCE } from '../helpers/project.mjs';
 import { findAll } from '../helpers/tree.mjs';
@@ -13,6 +14,7 @@ const ROWS = [
   { path: 'a.md', description: 'first', seq: 5, index: 0 },
   { path: 'b.md', description: 'second', seq: 4, index: 1 },
 ];
+const DOWNLOAD_OF = () => ({ state: 'unresolved' });
 
 /** Run `fn` while capturing console.error calls. */
 async function captureConsoleErrors(fn) {
@@ -47,14 +49,19 @@ test('T-U-13 INS-001 boundaries: preview, page, row model, and exactly two catch
   }));
   assert.equal(page.result, 'error');
 
-  const models = testing.rowModels(ROWS, 'b.md');
+  const models = testing.rowModels(ROWS, 'b.md', DOWNLOAD_OF);
   assert.deepEqual(models.map((row) => [row.path, row.seq, row.index, row.status]), [
     ['a.md', 5, 0, 'ok'],
     ['b.md', 4, 1, 'error'],
   ]);
+  // Every row carries exactly the model the caller's `downloadOf` returned.
+  assert.deepEqual(toHost(models.map((row) => row.download)), [
+    { state: 'unresolved' },
+    { state: 'unresolved' },
+  ]);
   assert.equal(models.length, ROWS.length);
   assert.equal(models.empty, false);
-  assert.equal(testing.rowModels([], 'a.md').empty, true);
+  assert.equal(testing.rowModels([], 'a.md', DOWNLOAD_OF).empty, true);
 
   assert.equal(
     testing.nextBackfill({
@@ -82,7 +89,7 @@ test('T-U-16 rendered failure surface and backfill status label', async () => {
   assert.equal(preview.result, 'error');
   assert.equal(preview.errors.length, 1);
 
-  const models = testing.rowModels(rows, failedPath);
+  const models = testing.rowModels(rows, failedPath, DOWNLOAD_OF);
   const tree = testing.FilesViewBody({
     models,
     empty: models.empty,

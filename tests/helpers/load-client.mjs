@@ -20,6 +20,9 @@ export function loadClient(options = {}) {
       },
     },
     console: options.console ?? console,
+    // The plugin builds the media URL with the browser's `URL`; a fresh vm
+    // context has no web globals, so the host one stands in for the page's.
+    URL,
   };
   if (options.document !== undefined) sandbox.document = options.document;
   vm.createContext(sandbox);
