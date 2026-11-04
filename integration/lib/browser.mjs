@@ -75,16 +75,66 @@ function installMenuObserverSetup() {
     for (const selector of selectors) {
       if (root.querySelector(selector) !== null) window.__filesTabMenuSeen.push(selector);
     }
-    const rows = [...root.querySelectorAll('[data-dsh-files-row]')];
-    for (const row of rows) {
-      const interactive = row.querySelectorAll('button, a, input, select, textarea, [role="menuitem"]');
-      if (interactive.length !== 1 || interactive[0].tagName !== 'BUTTON') {
-        window.__filesTabMenuSeen.push(`row-interactive-count:${interactive.length}`);
+    // Revised per-row rule (spec T-I-05, §6.6): exactly one activation button,
+    // exactly one `a[data-dsh-files-download]` sibling, and no other interactive
+    // element; neither control may contain the other.
+    for (const row of root.querySelectorAll('[data-dsh-files-row]')) {
+      const buttons = row.querySelectorAll('button');
+      const anchors = row.querySelectorAll('a[data-dsh-files-download]');
+      const interactive = row.querySelectorAll(
+        'button, a, input, select, textarea, [role="menuitem"]',
+      );
+      if (buttons.length !== 1) window.__filesTabMenuSeen.push(`row-button-count:${buttons.length}`);
+      if (anchors.length !== 1) window.__filesTabMenuSeen.push(`row-download-count:${anchors.length}`);
+      if (interactive.length !== 2) window.__filesTabMenuSeen.push(`row-interactive-count:${interactive.length}`);
+      const button = buttons[0];
+      const anchor = anchors[0];
+      if (button !== undefined && anchor !== undefined) {
+        if (button.contains(anchor)) window.__filesTabMenuSeen.push('row-download-inside-button');
+        if (anchor.contains(button)) window.__filesTabMenuSeen.push('row-button-inside-download');
+        if (anchor.parentElement !== row || button.parentElement !== row) {
+          window.__filesTabMenuSeen.push('row-control-not-sibling');
+        }
       }
     }
   };
   new MutationObserver(inspect).observe(document, { subtree: true, childList: true });
   window.__filesTabMenuSnap = inspect;
+}
+
+/**
+ * Browser-side init script (installed before the page's first script): record every
+ * page-level `fetch`/`XMLHttpRequest` call URL+method. The probe records *every*
+ * call — the shipped page sends all unary RPC through `globalThis.fetch`, so a call
+ * count is not a property this feature can have (spec §10.1); the assertion is that
+ * no call's URL path is `/api/file` (T-I-15a).
+ */
+function installFetchProbeSetup() {
+  window.__dshFetchProbe = [];
+  const record = (via, url, method) => {
+    window.__dshFetchProbe.push({
+      via,
+      method: String(method ?? 'GET'),
+      url: typeof url === 'string' ? url : String(url),
+    });
+  };
+  const originalFetch = window.fetch;
+  if (typeof originalFetch === 'function') {
+    window.fetch = function probedFetch(input, init) {
+      const url = typeof input === 'string' ? input : input?.url;
+      const method = init?.method ?? (typeof input === 'object' && input !== null ? input.method : undefined);
+      record('fetch', url, method);
+      return originalFetch.call(this, input, init);
+    };
+  }
+  const XHR = window.XMLHttpRequest;
+  if (typeof XHR === 'function') {
+    const open = XHR.prototype.open;
+    XHR.prototype.open = function probedOpen(method, url, ...rest) {
+      record('xhr', url, method);
+      return open.call(this, method, url, ...rest);
+    };
+  }
 }
 
 export async function launchBrowser() {
@@ -98,12 +148,24 @@ export async function launchBrowser() {
  */
 export async function newScenarioPage(
   browser,
-  { tokenUrl, sessionId, view, initObserver = false, initMenuObserver = false, onPage },
+  {
+    tokenUrl,
+    sessionId,
+    view,
+    initObserver = false,
+    initMenuObserver = false,
+    initFetchProbe = false,
+    onPage,
+  },
 ) {
-  const context = await browser.newContext({ viewport: { width: 1500, height: 950 } });
+  const context = await browser.newContext({
+    viewport: { width: 1500, height: 950 },
+    acceptDownloads: true,
+  });
   await context.addInitScript(seedShippedStores, { sessionId: sessionId ?? null, view: view ?? null });
   if (initObserver) await context.addInitScript(installObserverSetup);
   if (initMenuObserver) await context.addInitScript(installMenuObserverSetup);
+  if (initFetchProbe) await context.addInitScript(installFetchProbeSetup);
   const page = await context.newPage();
   if (onPage !== undefined) await onPage(page, context);
   await page.goto(tokenUrl, { waitUntil: 'domcontentloaded', timeout: 90_000 });
@@ -169,6 +231,22 @@ export async function readFileState(page) {
   return page.evaluate((selector) => {
     const root = document.querySelector(selector);
     if (root === null) return null;
+    const readDownload = (anchor, button, row) => (anchor === null ? null : {
+      state: anchor.getAttribute('data-dsh-files-download'),
+      href: anchor.getAttribute('href'),
+      name: anchor.getAttribute('download'),
+      ariaLabel: anchor.getAttribute('aria-label'),
+      title: anchor.getAttribute('title'),
+      ariaDisabled: anchor.getAttribute('aria-disabled'),
+      text: (anchor.textContent ?? '').trim(),
+      tag: anchor.tagName,
+      anchorCount: row.querySelectorAll('a[data-dsh-files-download]').length,
+      buttonCount: row.querySelectorAll('button').length,
+      interactiveCount: row.querySelectorAll('button, a, input, select, textarea, [role="menuitem"]').length,
+      siblingOfButton: button !== null && anchor.parentElement === row && button.parentElement === row,
+      insideButton: button !== null && button.contains(anchor),
+      buttonInsideAnchor: anchor.contains(button),
+    });
     const rows = [...root.querySelectorAll('[data-dsh-files-row]')].map((row) => {
       const button = row.querySelector('button');
       return {
@@ -179,6 +257,7 @@ export async function readFileState(page) {
         text: (row.textContent ?? '').trim(),
         ariaLabel: button === null ? null : button.getAttribute('aria-label'),
         error: row.querySelector('[data-dsh-files-status="error"]') !== null,
+        download: readDownload(row.querySelector('a[data-dsh-files-download]'), button, row),
       };
     });
     const label = root.querySelector('[data-dsh-files-backfill-label]');
@@ -249,6 +328,19 @@ export async function readSidebarState(page) {
   return page.evaluate(() => {
     const open = document.querySelector('[data-sidebar-right-open]');
     const title = document.querySelector('span[data-sidebar-right-tab]');
+    const view = document.querySelector('[data-dsh-files-tab]');
+    const readPreviewDownload = (anchor) => (anchor === null ? null : {
+      state: anchor.getAttribute('data-dsh-files-preview-download'),
+      href: anchor.getAttribute('href'),
+      name: anchor.getAttribute('download'),
+      ariaLabel: anchor.getAttribute('aria-label'),
+      title: anchor.getAttribute('title'),
+      ariaDisabled: anchor.getAttribute('aria-disabled'),
+      text: (anchor.textContent ?? '').trim(),
+      tag: anchor.tagName,
+      outsideFilesTab: view === null || !view.contains(anchor),
+    });
+    const previewControl = document.querySelector('[data-dsh-files-preview-download]');
     return {
       open: open !== null,
       sessionId: open === null ? null : open.getAttribute('data-sidebar-right-session'),
@@ -257,6 +349,27 @@ export async function readSidebarState(page) {
       docPreview: document.querySelectorAll('[data-document-preview]').length,
       docMarkdown: document.querySelectorAll('[data-document-markdown]').length,
       markdownText: document.querySelector('[data-document-markdown]')?.textContent ?? '',
+      pdfPreview: document.querySelectorAll('[data-pdf-preview]').length,
+      previewDownloadCount: document.querySelectorAll('[data-dsh-files-preview-download]').length,
+      previewDownload: readPreviewDownload(previewControl),
+    };
+  });
+}
+
+/** Every page-level `fetch`/XHR call recorded by the document-start probe (spec T-I-15a). */
+export async function readFetchProbe(page) {
+  return page.evaluate(() => window.__dshFetchProbe ?? []);
+}
+
+/** Focused element identity, used to prove a keyboard activation hits the row anchor. */
+export async function activeElement(page) {
+  return page.evaluate(() => {
+    const element = document.activeElement;
+    if (element === null) return null;
+    return {
+      tag: element.tagName,
+      attribute: element.getAttribute('data-dsh-files-download') === null ? null : 'data-dsh-files-download',
+      inRow: element.closest('[data-dsh-files-row]') !== null,
     };
   });
 }

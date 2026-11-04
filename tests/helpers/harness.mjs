@@ -58,6 +58,7 @@ export function createPluginContext({ binding, sessionsById = {} } = {}) {
     effects: [],
     localeRegistrations: [],
     slotInjections: [],
+    injections: [],
     registrations: [],
     opened: [],
     bindings: [],
@@ -81,7 +82,9 @@ export function createPluginContext({ binding, sessionsById = {} } = {}) {
     slots: {
       inject(key, callback) {
         state.slotInjections.push(key);
-        return callback();
+        const injection = callback();
+        state.injections.push(injection);
+        return injection;
       },
       register(options, component) {
         state.registrations.push({ options, component });
@@ -93,7 +96,10 @@ export function createPluginContext({ binding, sessionsById = {} } = {}) {
         state.bindings.push(sessionId);
         return binding;
       },
-      list: { getSnapshot: () => ({ byId: sessionsById }) },
+      list: {
+        getSnapshot: () => ({ byId: sessionsById }),
+        subscribe: () => () => {},
+      },
     },
     sidebarRight: {
       openResource(address) {
@@ -107,16 +113,19 @@ export function createPluginContext({ binding, sessionsById = {} } = {}) {
 /**
  * Load the module and run its `apply` against a recording context, then return
  * the registered per-session inject face (the runtime path the view uses).
+ * The plugin registers two slot entries since INT-004; the face belongs to the
+ * `conversation.view` entry — the second entry declares no inject face.
  */
 export function loadRegisteredFace({ binding, sessionsById = {} } = {}) {
   const document = createDocumentStub();
   const loaded = loadClient({ document });
   const { ctx, state } = createPluginContext({ binding, sessionsById });
   loaded.module.apply(ctx);
-  if (state.registrations.length !== 1) {
-    throw new Error(`expected one conversation.view registration, got ${state.registrations.length}`);
+  if (state.registrations.length !== 2) {
+    throw new Error(`expected two slot registrations, got ${state.registrations.length}`);
   }
-  const options = state.registrations[0].options;
+  const options = state.registrations.find((entry) => entry.options.name === 'conversation.view')?.options;
+  if (options === undefined) throw new Error('no conversation.view registration');
   return { loaded, state, document, options, face: options.inject('session-fixture') };
 }
 

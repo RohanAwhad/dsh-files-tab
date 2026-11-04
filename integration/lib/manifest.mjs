@@ -1,5 +1,5 @@
 /**
- * Pinned integration fixture manifest for INT-001 (spec §10.2, SD-09).
+ * Pinned integration fixture manifest for INT-001 + INT-004 (spec §10.2, SD-09).
  * Pure data only: no I/O, no package imports.
  */
 
@@ -8,7 +8,12 @@ export const PROFILE_NAME = 'hai-files-tab-fixture';
 export const SESSIONS_ROOT = 'sessions';
 export const WORKSPACE_UNIT = { name: 'workspace', version: 2 };
 
-/** The six pinned fixture session logs (byte-identical copies; FIX-3c is not listed in workspace.json). */
+/**
+ * The seven pinned fixture session logs (byte-identical copies; FIX-3c is not
+ * listed in workspace.json). `workspaceTitle` is the sidebar title of the
+ * workspace record that lists the session (§10.2); the sidebar-click fallback
+ * reads it instead of guessing from `cwd`.
+ */
 export const FIXTURES = [
   {
     id: 'FIX-1',
@@ -19,6 +24,8 @@ export const FIXTURES = [
     cwd: '/home/rohan/1_Projects/dsh_ios_app',
     title: 'DeepSeek harness features and use cases',
     workspaceListed: true,
+    workspaceTitle: 'dsh_ios_app',
+    transcriptImageScan: true,
   },
   {
     id: 'FIX-2',
@@ -29,6 +36,7 @@ export const FIXTURES = [
     cwd: '/home/rohan/1_Projects/lightwell',
     title: 'Reading recent Telegram voice notes',
     workspaceListed: true,
+    workspaceTitle: 'lightwell',
   },
   {
     id: 'FIX-3a',
@@ -39,6 +47,7 @@ export const FIXTURES = [
     cwd: '/home/rohan/1_Projects/lightwell',
     title: 'Pulling meeting minutes for information sources',
     workspaceListed: true,
+    workspaceTitle: 'lightwell',
   },
   {
     id: 'FIX-3b',
@@ -49,6 +58,7 @@ export const FIXTURES = [
     cwd: '/home/rohan/1_Projects/lightwell',
     title: 'Pulling meeting minutes for information sources (1)',
     workspaceListed: true,
+    workspaceTitle: 'lightwell',
   },
   {
     id: 'FIX-3c',
@@ -59,6 +69,7 @@ export const FIXTURES = [
     cwd: '/home/rohan/1_Projects/lightwell',
     title: 'READ-ONLY recon. Do not modify',
     workspaceListed: false,
+    workspaceTitle: 'lightwell',
   },
   {
     id: 'FIX-4',
@@ -69,6 +80,19 @@ export const FIXTURES = [
     cwd: '/home/rohan/1_Projects/lightwell',
     title: 'Locating lightwell-meeting-minutes.com codebase',
     workspaceListed: true,
+    workspaceTitle: 'lightwell',
+  },
+  {
+    id: 'FIX-5',
+    sessionId: 'session-dccf40c9-bcfb-4b0c-9169-ff7b55a5547a',
+    projectKey: '--home-rohan-1_Projects--',
+    sha256: '11f177c296f2d659078293e1f543c66a648a6321875e657fcac9f490e8a8771b',
+    bytes: 410178,
+    cwd: '/home/rohan/1_Projects',
+    title: 'Fidelity recurring investment failed notice',
+    workspaceListed: true,
+    workspaceTitle: '1_Projects',
+    transcriptImageScan: true,
   },
 ];
 
@@ -80,6 +104,7 @@ export const WORKSPACE_DOC = {
     workspaceIds: [
       '1f0b7c1e-5a2d-4e3f-9b6a-0c1d2e3f4a51',
       '2a1c8d2f-6b3e-4f40-8c7b-1d2e3f405162',
+      '3b2d9e30-7c4f-4151-9d8c-2e3f40516273',
     ],
     archivedSessionIds: [],
     pinnedSessionIds: [],
@@ -106,17 +131,48 @@ export const WORKSPACE_DOC = {
         createdAt: '2026-10-22T00:00:00.000Z',
         updatedAt: '2026-10-22T00:00:00.000Z',
       },
+      '3b2d9e30-7c4f-4151-9d8c-2e3f40516273': {
+        path: '/home/rohan/1_Projects',
+        title: '1_Projects',
+        sessionIds: ['session-dccf40c9-bcfb-4b0c-9169-ff7b55a5547a'],
+        createdAt: '2026-11-03T00:00:00.000Z',
+        updatedAt: '2026-11-03T00:00:00.000Z',
+      },
     },
   },
 };
 
-/** Referenced declared files (existence + hash recorded by the provisioner; ASM-007). */
+/**
+ * The three mandatory referenced files (spec §10.2; ASM-007): the FIX-1 markdown
+ * and the two FIX-5 PDFs. Existence + sha256 + bytes are preconditions — a missing
+ * or drifted member aborts the run with `fixture-missing` / `fixture-changed`
+ * before any check runs.
+ */
 export const REFERENCED_FILES = [
   {
     path: '/home/rohan/1_Projects/dsh_ios_app/docs/research/RESEARCH_deepseek_harness.md',
     sha256: '9901f9930058b6e43e49f1f4198848da9fbe4c7a6dfafc58e58560b289416db0',
     bytes: 110268,
   },
+  {
+    path: '/home/rohan/1_Projects/w8_forms/W-8BEN_RohanAwhad.pdf',
+    sha256: 'f7a588ad2f5d4147c8f0be7e7089e79082f28be06968c57aca5528065bd92f38',
+    bytes: 70995,
+  },
+  {
+    path: '/home/rohan/1_Projects/w8_forms/Reasonable-Explanation-Checklist_RohanAwhad.pdf',
+    sha256: 'b24601db83f1013d55068793ced7aa70070df031933d9b636e3bd17e7083ac6a',
+    bytes: 523999,
+  },
+];
+
+/**
+ * Transcript-referenced `/tmp` paths (spec §10.2). These are only row-list entries
+ * of the FIX-2/FIX-3 transcripts: their bytes are never opened or downloaded, so
+ * they are recorded for evidence (`exists`, plus sha256/bytes when present) and are
+ * never a precondition. Expected absent on this host.
+ */
+export const TRANSCRIPT_REFERENCED_FILES = [
   {
     path: '/tmp/term_evidence.png',
     sha256: '7cbcc3de7b119d427ed540c5aedd7a8db15b6a3e8d872a94d28dd088a3e939a1',
@@ -142,6 +198,16 @@ export const REFERENCED_FILES = [
     sha256: 'dfeca64249dcc0b5a81be3ac925ea75408978832b0d83cc3ae48e1a548b9c043',
     bytes: 9548,
   },
+];
+
+/**
+ * The two FIX-1 transcript markdown images whose files are absent on disk
+ * (spec §10.1/§10.2). Their `api/file` GETs answer `404` while Chat is mounted: the
+ * only failure tolerance INT-004 adds, scoped to these exact decoded paths.
+ */
+export const EXPECTED_IMAGE_404_PATHS = [
+  '/home/rohan/1_Projects/dsh_ios_app/providers-models-page.png',
+  '/home/rohan/1_Projects/dsh_ios_app/providers-custom-form.png',
 ];
 
 /** Expected folded row sets (render order), spec §10.2. */
@@ -185,6 +251,22 @@ export const EXPECTED_ROWS = {
     { path: '/tmp/lw/ef-bakeoff-waterfall.html', seq: 321, index: 0 },
   ],
   'FIX-4': [],
+  'FIX-5': [
+    {
+      path: 'w8_forms/Reasonable-Explanation-Checklist_RohanAwhad.pdf',
+      seq: 418,
+      index: 1,
+      description:
+        'Fidelity Reasonable Written Explanation — option (5) SPT 92 days ticked, India treaty claimed, name filled',
+    },
+    {
+      path: 'w8_forms/W-8BEN_RohanAwhad.pdf',
+      seq: 418,
+      index: 0,
+      description:
+        'IRS W-8BEN (Rev. Oct 2021) prefilled for your Fidelity account — needs SSN/PAN/DOB + signature by hand',
+    },
+  ],
 };
 
 /** Paths that must not leak between FIX-3a/FIX-3b (spec §10.2). */
@@ -207,6 +289,9 @@ export const COPY = {
   backfillRunning: 'Loading older files…',
   backfillIncomplete: 'Some older files may be missing.',
   previewError: 'Could not open this file.',
+  downloadLabel: 'Download {name}',
+  downloadText: 'Download',
+  downloadUnavailable: "This file's location is unknown, so it cannot be downloaded.",
 };
 
 /** Model-completion endpoints that must never appear (spec T-I-09). */
@@ -225,12 +310,16 @@ export const SCREENSHOTS = [
   'fix1-activation-click.png',
   'fix1-activation-enter.png',
   'fix1-activation-space.png',
+  'fix1-row-download.png',
+  'fix1-preview-download.png',
   'fix2-before-backfill.png',
   'fix2-after-backfill.png',
   'fix2-restored-mount.png',
   'fix4-empty.png',
   'fix3a-scope.png',
   'fix3b-scope.png',
+  'fix5-rows.png',
+  'fix5-pdf-preview-download.png',
 ];
 
 /** Fixtures the UI runner opens (FIX-3c is unit-only; the shipped sidebar hides subagent sessions). */

@@ -1,5 +1,5 @@
 /** A minimal `document` stub so `apply` can install and remove the scoped style tag. */
-export function createDocumentStub() {
+export function createDocumentStub({ baseURI = 'http://127.0.0.1:9/' } = {}) {
   const head = {
     children: [],
     appendChild(node) {
@@ -7,6 +7,7 @@ export function createDocumentStub() {
     },
   };
   return {
+    baseURI,
     head,
     createElement(tag) {
       return {

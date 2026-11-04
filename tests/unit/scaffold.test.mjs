@@ -21,6 +21,7 @@ test('T-U-11 scaffold: package manifest, inert host row, patch, and client contr
         '@deepseek-ai/dsh-api-session-controller',
         '@deepseek-ai/dsh-client-ui-sidebar-right',
         '@deepseek-ai/dsh-client-locale',
+        '@deepseek-ai/dsh-client-ui-sidebar-documentpreview',
       ],
     },
   });
@@ -65,11 +66,29 @@ test('T-U-11 scaffold: package manifest, inert host row, patch, and client contr
   ]) {
     assert.equal(client.includes(forbidden), false, `client.js must not contain ${JSON.stringify(forbidden)}`);
   }
+
+  // INT-004 (R-019): the one route string is the relative specifier the shipped
+  // helper uses, resolved against the page base URI — never an absolute path.
+  assert.equal(client.includes('api/file?path='), true);
+  assert.equal(client.includes('/api/'), false);
+  const apiPaths = [...new Set([...client.matchAll(/api\/[A-Za-z._-]+/g)].map((match) => match[0]))];
+  assert.deepEqual(apiPaths, ['api/file']);
+  assert.equal(client.includes('data-dsh-files-download'), true);
+  assert.equal(client.includes('data-dsh-files-preview-download'), true);
 });
 
 test('T-U-12 read-only static scan: no browser storage keys and no HTTP', () => {
   const client = readProjectFile('client.js');
-  for (const forbidden of ['localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(', 'XMLHttpRequest']) {
+  for (const forbidden of [
+    'localStorage',
+    'sessionStorage',
+    'indexedDB',
+    'document.cookie',
+    'fetch(',
+    'XMLHttpRequest',
+    'sendBeacon',
+    'EventSource',
+  ]) {
     assert.equal(client.includes(forbidden), false, `client.js must not contain ${JSON.stringify(forbidden)}`);
   }
   assert.equal(/new\s+WebSocket/.test(client), false);
