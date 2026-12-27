@@ -3,7 +3,7 @@
  * Pure data only: no I/O, no package imports.
  */
 
-export const PLUGIN_ID = '@local/dsh-files-tab';
+export const PLUGIN_ID = '@rohanawhad/dsh-files-tab';
 export const PROFILE_NAME = 'hai-files-tab-fixture';
 export const SESSIONS_ROOT = 'sessions';
 export const WORKSPACE_UNIT = { name: 'workspace', version: 2 };

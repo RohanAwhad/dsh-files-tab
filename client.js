@@ -4,11 +4,11 @@
  * syntax, no build step, `react` from the browser module table only.
  */
 window.__ModuleLoader__.load({
-  id: '@local/dsh-files-tab',
+  id: '@rohanawhad/dsh-files-tab',
   factory(require) {
     const React = require('react');
 
-    const PLUGIN_ID = '@local/dsh-files-tab';
+    const PLUGIN_ID = '@rohanawhad/dsh-files-tab';
     const SLOT = 'conversation.view';
     const DOCUMENT_ACTIONS = 'sidebar.right.tab.document.actions';
     const NS = 'filesTab';

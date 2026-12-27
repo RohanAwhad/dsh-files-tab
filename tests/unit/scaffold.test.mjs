@@ -5,12 +5,18 @@ import { readProjectFile } from '../helpers/project.mjs';
 
 test('T-U-11 scaffold: package manifest, inert host row, patch, and client contract', () => {
   const pkg = JSON.parse(readProjectFile('package.json'));
-  assert.equal(pkg.name, '@local/dsh-files-tab');
+  assert.equal(pkg.name, '@rohanawhad/dsh-files-tab');
   assert.equal(pkg.version, '1.0.0');
-  assert.equal(pkg.private, true);
+  assert.equal(pkg.license, 'MIT');
+  assert.equal(pkg.engines.dsh, '^0.3.0-rc.5');
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.description, 'Files tab listing files presented in the viewed session.');
-  assert.deepEqual(pkg.exports, { '.': './index.js', './client': './client.js' });
+  assert.deepEqual(pkg.exports, {
+    '.': './index.js',
+    './client': './client.js',
+    './locale/*.json': './locale/*.json',
+    './icon': './icon.svg',
+  });
   assert.deepEqual(pkg.dsh, {
     bundle: { patch: './cordis.patch.yml' },
     client: {
@@ -28,7 +34,7 @@ test('T-U-11 scaffold: package manifest, inert host row, patch, and client contr
   assert.equal(pkg.workspaces, undefined);
   assert.equal(pkg.dependencies, undefined);
   assert.equal(pkg.devDependencies, undefined);
-  assert.equal(pkg.scripts, undefined);
+  assert.deepEqual(pkg.scripts, { test: 'node --test --test-concurrency=1 tests/unit/*.test.mjs' });
   assert.equal(JSON.stringify(pkg).includes('.hai'), false);
 
   const index = readProjectFile('index.js').replace(/\/\*[\s\S]*?\*\//g, '').trim();
@@ -42,7 +48,7 @@ test('T-U-11 scaffold: package manifest, inert host row, patch, and client contr
   assert.deepEqual(meaningful, [
     '- insert:',
     '- id: files-tab',
-    "name: '@local/dsh-files-tab'",
+    "name: '@rohanawhad/dsh-files-tab'",
   ]);
 
   const client = readProjectFile('client.js');

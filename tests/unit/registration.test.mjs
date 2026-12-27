@@ -81,7 +81,7 @@ test('T-U-09 registration contract: the files view and the preview-header downlo
   assert.equal(state.effects[0].label, 'files-tab: styles');
   assert.equal(state.effects[1].label, 'files-tab: dictionaries');
   assert.equal(document.head.children.length, 1);
-  assert.equal(document.head.children[0].dataset.plugin, '@local/dsh-files-tab');
+  assert.equal(document.head.children[0].dataset.plugin, '@rohanawhad/dsh-files-tab');
   state.effects[0].cleanup();
   assert.equal(document.head.children.length, 0);
   assert.equal(state.injections.length, 2);
@@ -112,7 +112,7 @@ test('T-U-09 registration contract: the files view and the preview-header downlo
 
 test('T-U-10 module identity and loader contract', () => {
   const loaded = loadClient();
-  assert.equal(loaded.id, '@local/dsh-files-tab');
+  assert.equal(loaded.id, '@rohanawhad/dsh-files-tab');
   assert.deepEqual(toHost(loaded.module.inject), ['slots', 'sessions', 'sidebarRight', 'locale']);
   assert.equal(typeof loaded.module.apply, 'function');
   for (const key of [

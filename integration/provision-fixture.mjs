@@ -577,7 +577,7 @@ function createProfile() {
   writeCommandLog(ADD_LOG, add);
   assertCommandOk(add, 'dsh plugin add');
 
-  const link = path.join(PROFILE_DIR, 'node_modules', '@local', 'dsh-files-tab');
+  const link = path.join(PROFILE_DIR, 'node_modules', '@rohanawhad', 'dsh-files-tab');
   if (!fs.existsSync(link)) fail(`dsh plugin add did not link the bundle at ${link}`);
   const linkStat = fs.lstatSync(link);
   if (!linkStat.isSymbolicLink()) fail(`expected a symlink at ${link}`);
@@ -590,8 +590,8 @@ function createProfile() {
   writeCommandLog(DUMP_INSTALLED, installed);
   assertCommandOk(installed, 'isolated profile dump');
   const dumpText = installed.stdout;
-  if (!/- id: files-tab/.test(dumpText) || !/name: '@local\/dsh-files-tab'/.test(dumpText)) {
-    fail('isolated dump does not contain the files-tab row / @local/dsh-files-tab', {
+  if (!/- id: files-tab/.test(dumpText) || !/name: '@rohanawhad\/dsh-files-tab'/.test(dumpText)) {
+    fail('isolated dump does not contain the files-tab row / @rohanawhad/dsh-files-tab', {
       dump: DUMP_INSTALLED,
     });
   }
